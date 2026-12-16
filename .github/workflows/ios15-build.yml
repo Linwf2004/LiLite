@@ -70,7 +70,7 @@ jobs:
         id: build
         run: |
           set -o pipefail
-          ./build.sh --release 2>&1 | tee "$RUNNER_TEMP/build.log"
+          bash ./build.sh --release 2>&1 | tee "$RUNNER_TEMP/build.log"
           ls -lh dist/
 
       - name: Package TrollStore .tipa (ldid pseudo-sign, minimal entitlements)
