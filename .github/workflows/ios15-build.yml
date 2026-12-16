@@ -1,0 +1,139 @@
+name: iOS 15 TrollStore IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios15]
+    paths:
+      - "Sources/**"
+      - "App/**"
+      - "MediaKit/**"
+      - "Wire/**"
+      - "ArchiveKit/**"
+      - "ColorKit/**"
+      - "Resources/**"
+      - "LiLite.xcodeproj/**"
+      - "Package.swift"
+      - "build.sh"
+      - "Tools/**"
+      - ".github/workflows/ios15-build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios15-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+  RELEASE_TAG: "ios15-latest"
+  PILI_MEDIA_JOBS: "8"
+  PILI_MPV_JOBS: "8"
+  PILI_SUBTITLE_JOBS: "6"
+
+jobs:
+  build-ipa:
+    runs-on: xcode-27
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 27 (iOS 27 SDK symbols, deployment target stays 15.0)
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          if [ -d /Applications/Xcode_27.1.app ]; then
+            sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          else
+            XCODE=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1)
+            [ -n "$XCODE" ] && sudo xcode-select -s "$XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Install build tools
+        run: |
+          brew install meson ninja pkg-config ldid
+          python3 -m pip install --user jinja2 || python3 -m pip install --break-system-packages jinja2 || true
+          meson --version; ninja --version; pkg-config --version; ldid 2>&1 | head -1 || true
+
+      - name: Restore MediaKit cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/piliplus-native
+          key: lilite-mediakit-ios15-${{ hashFiles('MediaKit/build-*.sh', 'MediaKit/build-*.py', 'MediaKit/patches/**') }}
+          restore-keys: |
+            lilite-mediakit-ios15-
+
+      - name: Build unsigned iOS 15 IPA (MediaKit + app)
+        id: build
+        run: |
+          set -o pipefail
+          ./build.sh --release 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ls -lh dist/
+
+      - name: Package TrollStore .tipa (ldid pseudo-sign, minimal entitlements)
+        if: success()
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/tipa" && mkdir -p "$RUNNER_TEMP/tipa"
+          (cd "$RUNNER_TEMP/tipa" && unzip -q "$GITHUB_WORKSPACE/dist/PiliNative-release-unsigned.ipa")
+          APP=$(find "$RUNNER_TEMP/tipa/Payload" -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App: $APP"
+          MIN=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
+          echo "MinimumOSVersion=$MIN"
+          [ "$MIN" = "15.0" ] || { echo "Expected MinimumOSVersion 15.0, got $MIN" >&2; exit 1; }
+          EXE="$APP/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")"
+          file "$EXE"
+          cat > "$RUNNER_TEMP/trollstore-entitlements.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>com.apple.developer.networking.multicast</key><true/>
+          </dict></plist>
+          PLIST
+          ldid -S"$RUNNER_TEMP/trollstore-entitlements.plist" "$EXE"
+          echo "--- signed entitlements ---"
+          ldid -e "$EXE" | tee "$RUNNER_TEMP/entitlements.txt"
+          if grep -q "skip-library-validation" "$RUNNER_TEMP/entitlements.txt"; then
+            echo "FATAL: skip-library-validation present" >&2; exit 1
+          fi
+          mkdir -p dist
+          (cd "$RUNNER_TEMP/tipa" && zip -qry "$GITHUB_WORKSPACE/dist/LiLite-ios15-trollstore.tipa" Payload)
+          cp dist/PiliNative-release-unsigned.ipa dist/LiLite-ios15-unsigned.ipa
+          ls -lh dist/
+
+      - name: Publish release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release delete "$RELEASE_TAG" --yes --cleanup-tag
+          fi
+          gh release create "$RELEASE_TAG" \
+            --target "$GITHUB_SHA" \
+            --title "LiLite iOS 15 TrollStore" \
+            --notes "LiLite backported to iOS 15.0 for TrollStore (commit $GITHUB_SHA). MinimumOSVersion 15.0, ldid pseudo-signed with multicast entitlement only (no skip-library-validation). Firebase telemetry disabled. See docs/ios15.md for degradations. Compile-verified only; needs real-device testing on iOS 15.2.1/15.4." \
+            "dist/LiLite-ios15-trollstore.tipa" \
+            "dist/LiLite-ios15-unsigned.ipa"
+
+      - name: Publish build log on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -E "error:|BUILD FAILED|fatal error" "$RUNNER_TEMP/build.log" 2>/dev/null | head -n 2000 > "$RUNNER_TEMP/errors.txt" || true
+          echo "--- tail ---" >> "$RUNNER_TEMP/errors.txt"
+          tail -n 300 "$RUNNER_TEMP/build.log" >> "$RUNNER_TEMP/errors.txt" 2>/dev/null || true
+          wc -l "$RUNNER_TEMP/errors.txt"
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/errors.txt" --clobber || true
+          else
+            gh release create "$RELEASE_TAG" \
+              --target "$GITHUB_SHA" \
+              --title "LiLite iOS 15 build failed" \
+              --notes "Build failed for $GITHUB_SHA. See errors.txt." \
+              "$RUNNER_TEMP/errors.txt"
+          fi
