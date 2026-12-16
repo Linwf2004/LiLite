@@ -10,7 +10,6 @@ let developmentFlags: [SwiftSetting] = fastBuild ? [.unsafeFlags(["-no-whole-mod
 
 // iOS 15 branch: Firebase is disabled (see Sources/CFirebaseTelemetry/Telemetry.m
 // and docs/ios15.md), so there are no Firebase binary targets to stage.
-// CI builds this branch for TrollStore: .github/workflows/ios15-build.yml.
 
 let package = Package(
   name: "PiliNative",
