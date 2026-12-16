@@ -81,8 +81,8 @@ struct NativeNavigationBackground: ViewModifier {
   let black: Bool
   @ViewBuilder func body(content: Content) -> some View {
     if black {
-      content.toolbarBackground(.black, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+      content.piliToolbarBackground(.black, for: .navigationBar)
+        .piliToolbarBackground(.visible, for: .navigationBar)
     } else {
       content
     }

@@ -118,7 +118,7 @@ struct LiveFeedbackSheet: View {
       .navigationTitle("我不想看").navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } } }
     }
-    .presentationDetents([.medium, .large])
+    .piliPresentationDetents([.medium, .large])
   }
   private func send(_ r: LiveFeedbackGroup.Reason) {
     guard !done, !busy, let owner else { return }

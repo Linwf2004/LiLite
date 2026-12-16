@@ -30,8 +30,8 @@ struct SettingSlider: View {
         }
         Spacer(minLength: 8)
         Text(format(value)).monospacedDigit().foregroundStyle(.secondary)
-          .contentTransition(.numericText(value: value))
-          .animation(.snappy(duration: 0.2), value: value)
+          .piliContentTransition(.numericText(value: value))
+          .animation(.piliSnappy(duration: 0.2), value: value)
       }
       Slider(value: $value, in: range, step: step)
         .accessibilityLabel(title).accessibilityValue(format(value))
@@ -53,8 +53,8 @@ struct SettingStepper: View {
         Text(title)
         Spacer(minLength: 8)
         Text(format(value)).monospacedDigit().foregroundStyle(.secondary)
-          .contentTransition(.numericText(value: value))
-          .animation(.snappy(duration: 0.2), value: value)
+          .piliContentTransition(.numericText(value: value))
+          .animation(.piliSnappy(duration: 0.2), value: value)
       }
     }
     .accessibilityValue(format(value))

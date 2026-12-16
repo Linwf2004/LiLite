@@ -43,7 +43,7 @@ struct ArchiveCoinPicker: View {
           guard !Task.isCancelled,accounts.state.active==owner,let who=state,String(who.mid)==owner else{return}
           balance=who.money;if let first=available.first,!available.contains(amount){amount=first}
         }
-    }.presentationDetents([.medium,.large])
+    }.piliPresentationDetents([.medium,.large])
   }
   private func cancel(){send?.cancel();send=nil;drop=nil}
   private func submit(){

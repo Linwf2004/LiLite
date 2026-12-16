@@ -89,7 +89,7 @@ struct DynamicEditView: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
       }
-      .scrollDismissesKeyboard(.interactively)
+      .piliScrollDismissesKeyboard(.interactively)
       .navigationTitle("编辑动态").navigationBarTitleDisplayMode(.inline).disabled(busy || importing)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {
@@ -103,19 +103,19 @@ struct DynamicEditView: View {
             }
           }
           if differs, !conflict {
-            ToolbarItem(placement: .bottomBar) {
+            ToolbarItem(placement: .piliBottomBar) {
               Button("放弃本次修改", role: .destructive) { confirm = true }
             }
           }
         }
-        .navigationDestination(isPresented: $choosingTopic) {
+        .piliNavigationDestination(isPresented: $choosingTopic) {
           TopicChooser { t in
             if accounts.state.active == uid {
               record?.topic = .init(id: t.id, name: t.name)
             }
           }
         }
-        .navigationDestination(isPresented: $reserving) {
+        .piliNavigationDestination(isPresented: $reserving) {
           ReservationEditor(uid: uid, original: record?.reserve?.reservation) { v in
             if accounts.state.active == uid {
               record?.reserve = .init(id: v.id, title: v.title, start: v.start, subtype: v.subtype)
@@ -182,7 +182,7 @@ struct DynamicEditView: View {
         }
         .padding(.horizontal, 16)
       }
-      .scrollClipDisabled().padding(.horizontal, -16)
+      .piliScrollClipDisabled().padding(.horizontal, -16)
     }
   }
   private var differs: Bool {

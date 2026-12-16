@@ -222,6 +222,7 @@ struct CursorEditor: UIViewRepresentable {
       } else { v.selectedRange = NSRange(location: n, length: 0) }
     }
   }
+  @available(iOS 16, *)
   func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
     guard let w = proposal.width, w > 0 else { return nil }
     let h = uiView.sizeThatFits(.init(width: w, height: .greatestFiniteMagnitude)).height
@@ -272,7 +273,7 @@ struct EmoteInput: View {
           text = s.replacingCharacters(in: r, with: token)
           activeSelection.wrappedValue = NSRange(location: end, length: 0)
         }
-      }.presentationDetents([.medium, .large])
+      }.piliPresentationDetents([.medium, .large])
     }
   }
 }

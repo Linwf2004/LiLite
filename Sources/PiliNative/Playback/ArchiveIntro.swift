@@ -29,7 +29,7 @@ struct ArchivePartStrip: View {
                   HStack(spacing: 4) {
                     if selected {
                       Image(systemName: "waveform").font(.caption2.weight(.bold))
-                        .symbolEffect(.variableColor.iterative, options: .repeating)
+                        .piliSymbolEffect(.variableColor.iterative, options: .repeating)
                     }
                     Text("P\(part.page)").font(.caption.weight(.semibold)).monospacedDigit()
                     if let d = part.duration, d > 0 {
@@ -52,10 +52,10 @@ struct ArchivePartStrip: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
           }.padding(.horizontal, 16)
-        }.scrollClipDisabled().padding(.horizontal, -16)
+        }.piliScrollClipDisabled().padding(.horizontal, -16)
           .onAppear { if let current { proxy.scrollTo(current, anchor: .center) } }
           .onChange(of: current) { _, id in
-            if let id { withAnimation(.snappy) { proxy.scrollTo(id, anchor: .center) } }
+            if let id { withAnimation(.piliSnappy) { proxy.scrollTo(id, anchor: .center) } }
           }
       }
     }

@@ -24,7 +24,7 @@ struct FeedPeoplePanel: View {
           .padding(.horizontal, 4).padding(.vertical, 6)
       }
     }
-    .scrollIndicators(.hidden)
+    .piliScrollIndicators(.hidden)
 
   }
   @ViewBuilder private var entries: some View {
@@ -108,39 +108,18 @@ struct FeedPeoplePanel: View {
     _ name: String, face: String? = nil, symbol: String, active: Bool = false,
     updated: Bool = false, live: Bool = false
   ) -> some View {
-    let layout =
-      position.drawer
-      ? AnyLayout(HStackLayout(alignment: .center, spacing: 9))
-      : AnyLayout(VStackLayout(spacing: 3))
-    return layout {
-      ZStack(alignment: .topTrailing) {
-        Group {
-          if let face, let url = httpsURL(face) {
-            SiteThumbnail(url: url) {
-              $0.resizable().scaledToFill()
-            } placeholder: {
-              Image(systemName: symbol)
-            }
-          } else {
-            Image(systemName: symbol).font(.title3)
-          }
+    Group {
+      if position.drawer {
+        HStack(alignment: .center, spacing: 9) {
+          tileContent(name, face: face, symbol: symbol, active: active, updated: updated, live: live)
         }
-        .frame(width: horizontal ? 42 : 31, height: horizontal ? 42 : 31).background(.quaternary).clipShape(Circle())
-        .overlay {
-          if active || live {
-            Circle().stroke(active ? Color.accentColor : Color.pink, lineWidth: 2)
-          }
-        }
-        if updated {
-          Circle().fill(Color.accentColor).frame(width: 8, height: 8)
-            .accessibilityLabel("有更新")
+      } else {
+        VStack(spacing: 3) {
+          tileContent(name, face: face, symbol: symbol, active: active, updated: updated, live: live)
         }
       }
-      Text(name).font(.caption).fontWeight(active ? .semibold : .regular)
-        .foregroundStyle(active ? Color.accentColor : Color.primary)
-        .lineLimit(position.drawer || horizontal ? 1 : 2).multilineTextAlignment(
-          position.drawer ? .leading : .center)
-    }.frame(
+    }
+    .frame(
       minWidth: 48, maxWidth: position.drawer ? .infinity : horizontal ? 62 : 68,
       minHeight: position.drawer ? 42 : 58, alignment: position.drawer ? .leading : .center
     )
@@ -150,6 +129,39 @@ struct FeedPeoplePanel: View {
     )
     .contentShape(Rectangle())
     .accessibilityElement(children: .combine).accessibilityAddTraits(active ? .isSelected : [])
+  }
+
+  @ViewBuilder
+  private func tileContent(
+    _ name: String, face: String?, symbol: String, active: Bool, updated: Bool, live: Bool
+  ) -> some View {
+    ZStack(alignment: .topTrailing) {
+      Group {
+        if let face, let url = httpsURL(face) {
+          SiteThumbnail(url: url) {
+            $0.resizable().scaledToFill()
+          } placeholder: {
+            Image(systemName: symbol)
+          }
+        } else {
+          Image(systemName: symbol).font(.title3)
+        }
+      }
+      .frame(width: horizontal ? 42 : 31, height: horizontal ? 42 : 31).background(.quaternary).clipShape(Circle())
+      .overlay {
+        if active || live {
+          Circle().stroke(active ? Color.accentColor : Color.pink, lineWidth: 2)
+        }
+      }
+      if updated {
+        Circle().fill(Color.accentColor).frame(width: 8, height: 8)
+          .accessibilityLabel("有更新")
+      }
+    }
+    Text(name).font(.caption).fontWeight(active ? .semibold : .regular)
+      .foregroundStyle(active ? Color.accentColor : Color.primary)
+      .lineLimit(position.drawer || horizontal ? 1 : 2).multilineTextAlignment(
+        position.drawer ? .leading : .center)
   }
 }
 

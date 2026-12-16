@@ -402,7 +402,7 @@ struct SettingsView: View {
           Text("轻哩 LiLite").frame(maxWidth: .infinity).padding(.vertical, 8)
         }
       }
-    }.formStyle(.grouped).navigationTitle("设置").searchable(text: $filter, prompt: "搜索设置")
+    }.piliFormStyleGrouped().navigationTitle("设置").searchable(text: $filter, prompt: "搜索设置")
       .fileExporter(
         isPresented: $exporting, document: backup, contentType: .json,
         defaultFilename: "PiliNative-settings"

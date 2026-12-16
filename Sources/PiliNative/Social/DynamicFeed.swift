@@ -125,11 +125,11 @@ private struct AccountDynamicFeed: View {
           }
       }
     }
-    .animation(.snappy(duration: 0.25), value: kind)
+    .animation(.piliSnappy(duration: 0.25), value: kind)
     .navigationTitle("动态")
-    .toolbarTitleDisplayMode(.inline)
+    .piliToolbarTitleDisplayMode(.inline)
     .piliRemovingToolbarTitle()
-    .toolbar(wide ? .hidden : .automatic, for: .navigationBar)
+    .piliToolbarVisibility(wide ? .hidden : .automatic, for: .navigationBar)
     .toolbar { if !wide { actions(glass: false) } }
     .piliSheet(isPresented: $compose) { DynamicComposer { revisions[kind, default: 0] += 1 } }
       .onChange(of: kind, initial: true) { old, current in
@@ -138,7 +138,7 @@ private struct AccountDynamicFeed: View {
       }
       .onChange(of: positionValue) { _, _ in drawer = false }
       .onChange(of: defaultFeed) { _, value in kind = (FeedScope(rawValue: value) ?? .all).request }
-      .navigationDestination(item: $destination) { value in
+      .piliNavigationDestination(item: $destination) { value in
         switch value {
         case .creator(let mid, let name): CreatorSpace(mid: mid, name: name)
         case .room(let id, let title): LivePlayer(id: id, title: title)
@@ -248,7 +248,7 @@ private struct AccountDynamicFeed: View {
           }.equatable()
           if !d.foldIDs.isEmpty, !Set(d.foldIDs).isSubset(of: expanded) {
             Button {
-              withAnimation(.snappy) { unfolded[scope, default: []].formUnion(d.foldIDs) }
+              withAnimation(.piliSnappy) { unfolded[scope, default: []].formUnion(d.foldIDs) }
             } label: {
               HStack(spacing: 4) {
                 Text(d.foldTitle)

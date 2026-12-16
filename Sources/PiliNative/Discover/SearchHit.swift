@@ -80,7 +80,7 @@ struct SearchHitRow: View {
               }.buttonStyle(.plain)
             }
           }
-        }.scrollClipDisabled()
+        }.piliScrollClipDisabled()
       }
     }
     .padding(.vertical, 4)

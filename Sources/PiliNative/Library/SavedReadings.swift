@@ -43,7 +43,7 @@ struct SavedReadings: View {
               Image(systemName: selected.contains(e.id) ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
                 .foregroundStyle(selected.contains(e.id) ? Color.accentColor : Color.secondary)
-                .contentTransition(.symbolEffect(.replace))
+                .piliContentTransition(.symbolEffect(.replace))
               label(e)
             }
           }.buttonStyle(.plain)

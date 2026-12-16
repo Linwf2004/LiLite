@@ -155,7 +155,7 @@ private struct SeasonSubscriptions: View {
             Color.clear.frame(width: 1, height: 1).id(page).onAppear { Task { await more() } }
           }
         }
-      }.scrollIndicators(.hidden).scrollClipDisabled()
+      }.piliScrollIndicators(.hidden).piliScrollClipDisabled()
     }.task { if rows.isEmpty && !ended { await more() } }
   }
   @MainActor private func more() async {
@@ -202,7 +202,7 @@ private struct HomeSeasonSchedule: View {
                 let current = d.id == (selected ?? days.first?.id)
                 Button {
                   TouchFeedback.light()
-                  withAnimation(.snappy(duration: 0.25)) { selected = d.id }
+                  withAnimation(.piliSnappy(duration: 0.25)) { selected = d.id }
                 } label: {
                   VStack(spacing: 2) {
                     Text(d.is_today == 1 ? "今天" : Self.weekday(d.date_ts)).font(.caption.weight(.semibold))
@@ -217,9 +217,9 @@ private struct HomeSeasonSchedule: View {
               }
             }
           }
-          .scrollIndicators(.hidden).scrollClipDisabled()
+          .piliScrollIndicators(.hidden).piliScrollClipDisabled()
           .onAppear { if let s = selected { proxy.scrollTo(s, anchor: .center) } }
-          .onChange(of: selected) { _, v in withAnimation(.snappy) { proxy.scrollTo(v, anchor: .center) } }
+          .onChange(of: selected) { _, v in withAnimation(.piliSnappy) { proxy.scrollTo(v, anchor: .center) } }
         }
       }
       if let failure {
@@ -267,7 +267,7 @@ private struct HomeSeasonSchedule: View {
               }.buttonStyle(.plain).seasonCover(e.cover)
             }
           }
-        }.scrollIndicators(.hidden).scrollClipDisabled()
+        }.piliScrollIndicators(.hidden).piliScrollClipDisabled()
           .id(selected).transition(.opacity)
       } else if loaded && failure == nil {
         Text("当天暂无更新").font(.caption).foregroundStyle(.secondary)

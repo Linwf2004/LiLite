@@ -6,7 +6,7 @@ import UIKit
 struct NativePager<Page: View>: View {
   let count: Int
   @Binding var page: Int
-  let motion: NativePageMotion
+  @ObservedObject var motion: NativePageMotion
   let fold: PanelFold?
   @ViewBuilder let content: (Int) -> Page
   var body: some View {
@@ -16,10 +16,10 @@ struct NativePager<Page: View>: View {
   }
 }
 
-@MainActor @Observable final class NativePageMotion {
-  var position: CGFloat?
-  var interactive = false
-  @ObservationIgnored weak var pager: NativePagingController?
+@MainActor final class NativePageMotion: ObservableObject {
+  @Published var position: CGFloat?
+  @Published var interactive = false
+  weak var pager: NativePagingController?
 }
 
 private struct NativePagerHost<Page: View>: UIViewControllerRepresentable {
@@ -168,8 +168,8 @@ private struct NativePagerHost<Page: View>: UIViewControllerRepresentable {
       if i < hosts.count { hosts[i].rootView = root }
       else {
         let host = UIHostingController(rootView: root)
-        host.sizingOptions = []
-        host.safeAreaRegions = []
+        if #available(iOS 16, *) { host.sizingOptions = [] }
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
         host.view.backgroundColor = .clear
         addChild(host)
         scroll.addSubview(host.view)

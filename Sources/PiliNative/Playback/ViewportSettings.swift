@@ -36,7 +36,22 @@ struct ViewportSettings: View {
   }
 }
 
-struct ViewportAspect: Layout {
+struct ViewportAspect<Content: View>: View {
+  let expanded: Bool
+  @ViewBuilder let content: () -> Content
+  var body: some View {
+    if #available(iOS 16, *) {
+      ViewportAspectLayout(expanded: expanded) { content() }
+    } else if expanded {
+      content().frame(maxWidth: .infinity, maxHeight: .infinity)
+    } else {
+      content().aspectRatio(16 / 9, contentMode: .fit)
+    }
+  }
+}
+
+@available(iOS 16, *)
+struct ViewportAspectLayout: Layout {
   let expanded: Bool
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let w = max(1, proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 320)

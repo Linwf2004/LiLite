@@ -4,6 +4,16 @@ import SwiftUI
 @main struct PiliNativeApp: App {
   init() {
     _ = MediaNetwork.shared
+    // Startup record for the in-app diagnostic log (Settings > 诊断日志):
+    // system/build/deployment target only, no account or usage data.
+    Task {
+      let os = ProcessInfo.processInfo.operatingSystemVersion
+      let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+      await DiagnosticJournal.shared.add(
+        "启动",
+        "iOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) · build \(build) · 部署目标 15.0 · Firebase 遥测已停用（ios15 分支）")
+      try? await DiagnosticJournal.shared.flush()
+    }
   }
   @AppStorage(TypefaceChoice.key) private var faceData = Data()
   @State private var restoredFaceData: Data?

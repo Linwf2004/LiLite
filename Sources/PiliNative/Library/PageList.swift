@@ -84,7 +84,7 @@ struct PageList<Item: Identifiable, Row: View>: View where Item.ID: Hashable {
           }.listStyle(.plain).environment(\.inListRows, true).reportsScrollCollapse()
         }
       }.environment(\.homeFeedBottomClearance, 0)
-      .navigationDestination(isPresented: $siteOpen) {
+      .piliNavigationDestination(isPresented: $siteOpen) {
         if let continuation { SitePage(url: continuation, role: .recommend) }
       }
       // The first page fades in over its spinner, and a failure or the way back from one cross-

@@ -281,7 +281,7 @@ struct RemoteArtwork<Content: View>: View {
     let cached = current.image == nil
       ? (load.held(url) ?? ArtworkStore.cachedImage(url, pixels: load.pixels ?? 384)) : nil
     content(cached.map { .success(Image(uiImage: $0)) } ?? current)
-      .onGeometryChange(for: Int.self) { geometry in
+      .piliOnGeometryChange(for: Int.self) { geometry in
         ArtworkCacheRules.pixels(width: geometry.size.width, height: geometry.size.height, scale: displayScale)
       } action: { pixels in
         load.pixels = pixels

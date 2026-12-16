@@ -89,7 +89,7 @@ struct PlayerRouteVolume: View {
         Text("系统音量").font(.headline)
         RouteVolumeSlider().frame(width: 205, height: 32)
       }
-      .padding().presentationCompactAdaptation(.popover)
+      .padding().piliPresentationCompactAdaptation(.popover)
     }
   }
 }

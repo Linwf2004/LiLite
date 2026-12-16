@@ -66,7 +66,7 @@ struct ListenView: View {
         Image(systemName: "ellipsis")
       }.accessibilityLabel("更多")
     }
-    .navigationDestination(isPresented: $segments) { ListenSegments(queue: queue) }
+    .piliNavigationDestination(isPresented: $segments) { ListenSegments(queue: queue) }
     .confirmationDialog("清空本机待播列表？", isPresented: $clear, titleVisibility: .visible) {
       Button("清空", role: .destructive) { queue.clearList() }
     }
@@ -78,12 +78,12 @@ struct ListenView: View {
         }
         .navigationTitle("播放列表").navigationBarTitleDisplayMode(.inline)
         .toolbar {
-          if local { ToolbarItem(placement: .topBarLeading) { EditButton() } }
+          if local { ToolbarItem(placement: .navigationBarLeading) { EditButton() } }
           ToolbarItem(placement: .confirmationAction) { Button("完成") { showQueue = false } }
         }
       }
-      .presentationDetents([.medium, .large])
-      .presentationDragIndicator(.visible)
+      .piliPresentationDetents([.medium, .large])
+      .piliPresentationDragIndicator(.visible)
     }
     .piliSheet(isPresented: $showInfo) {
       PiliNavigationStack {
@@ -127,7 +127,7 @@ struct ListenView: View {
           }
         } label: {
           VStack(spacing: 4) {
-            sideGlyph(symbol(sequence)).contentTransition(.symbolEffect(.replace))
+            sideGlyph(symbol(sequence)).piliContentTransition(.symbolEffect(.replace))
             Text(sequence.rawValue).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
           }.frame(width: 76)
         }.accessibilityLabel("播放模式").accessibilityValue(sequence.rawValue)
@@ -140,7 +140,7 @@ struct ListenView: View {
               ProgressView().tint(.white)
             } else {
               Image(systemName: queue.playing ? "pause.fill" : "play.fill").font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(.white).contentTransition(.symbolEffect(.replace))
+                .foregroundStyle(.white).piliContentTransition(.symbolEffect(.replace))
                 // play.fill reads off-centre; nudge it onto the circle's optical centre.
                 .offset(x: queue.playing ? 0 : 2)
             }
@@ -275,7 +275,7 @@ struct ListenView: View {
           Spacer(minLength: 0)
           if playing {
             Image(systemName: "waveform").foregroundStyle(.tint)
-              .symbolEffect(.variableColor.iterative, options: .repeating, isActive: queue.playing)
+              .piliSymbolEffect(.variableColor.iterative, options: .repeating, isActive: queue.playing)
           }
         }.contentShape(Rectangle())
       }.buttonStyle(.plain)

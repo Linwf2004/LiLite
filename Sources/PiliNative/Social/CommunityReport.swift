@@ -142,8 +142,8 @@ struct CommunityReport: View {
         if showDetails || (!target.profile && target.author.map { String($0) != uid } == true) {
           Section {
             if showDetails {
-              TextField(needsDetails ? "请填写说明" : "补充说明（选填）", text: $details, axis: .vertical)
-                .lineLimit(2...5)
+              PiliAxisTextField(needsDetails ? "请填写说明" : "补充说明（选填）", text: $details)
+                .piliLineLimit(2...5)
             }
             if !target.profile, let mid = target.author, String(mid) != uid {
               Toggle(isOn: $block) { Text("同时将作者加入黑名单") }.toggleStyle(LoginCheckbox())

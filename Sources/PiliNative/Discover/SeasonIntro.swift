@@ -60,12 +60,12 @@ struct SeasonIntro: View {
     .piliSheet(isPresented: $allEpisodes) {
       PiliNavigationStack {
         episodeGrid.navigationTitle("选集").navigationBarTitleDisplayMode(.inline)
-      }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+      }.piliPresentationDetents([.medium, .large]).piliPresentationDragIndicator(.visible)
     }
     .piliSheet(isPresented: $allExtras) {
       PiliNavigationStack {
         extrasPanel(extraTab).navigationTitle("更多内容").navigationBarTitleDisplayMode(.inline)
-      }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+      }.piliPresentationDetents([.medium, .large]).piliPresentationDragIndicator(.visible)
     }
     .task(id: "\(episode.bvid):\(episode.cid)") {
       guard !episode.bvid.isEmpty, episode.cid > 0 else { return }
@@ -197,7 +197,7 @@ struct SeasonIntro: View {
         }
       }.padding(.horizontal, 16).padding(.vertical, 2)
     }
-    .scrollClipDisabled().padding(.horizontal, -16)
+    .piliScrollClipDisabled().padding(.horizontal, -16)
   }
   // MARK: Episodes
 
@@ -233,7 +233,7 @@ struct SeasonIntro: View {
                   .padding(.horizontal, 12)
               }
               Button {
-                withAnimation(.snappy(duration: 0.2)) { extraTab = i }
+                withAnimation(.piliSnappy(duration: 0.2)) { extraTab = i }
               } label: {
                 Text(g.title).font(.body.weight(i == index ? .medium : .regular))
                   .foregroundStyle(i == index ? Color.primary : Color.secondary)
@@ -418,7 +418,7 @@ struct SeasonEpisodeCard: View {
         HStack(spacing: 4) {
           if selected {
             Image(systemName: "waveform").font(.caption.weight(.bold))
-              .symbolEffect(.variableColor.iterative, options: .repeating)
+              .piliSymbolEffect(.variableColor.iterative, options: .repeating)
           }
           Text(SeasonEpisodeText.heading(episode, type: type)).lineLimit(1)
           Spacer(minLength: 0)
@@ -483,14 +483,14 @@ struct SeasonEpisodeStrip: View {
             }
             .frame(width: 150).id(e.id)
           }
-        }.padding(.horizontal, 16).scrollTargetLayout()
+        }.padding(.horizontal, 16).piliScrollTargetLayout()
       }
-      .scrollPosition(id: $position, anchor: .center)
-      .scrollClipDisabled().padding(.horizontal, -16)
+      .piliScrollPosition(id: $position, anchor: .center)
+      .piliScrollClipDisabled().padding(.horizontal, -16)
       .frame(height: 64)
       .onAppear { if holds(current) { position = current } }
       .onChange(of: current) { _, id in
-        if holds(id) { withAnimation(.snappy) { position = id } }
+        if holds(id) { withAnimation(.piliSnappy) { position = id } }
       }
       if let issue { Text(issue).font(.caption).foregroundStyle(.secondary) }
     }
@@ -556,7 +556,7 @@ private struct SeasonExtraStrip: View {
           }
         }.padding(.horizontal, 16)
       }
-      .scrollClipDisabled().padding(.horizontal, -16)
+      .piliScrollClipDisabled().padding(.horizontal, -16)
       if let issue { Text(issue).font(.caption).foregroundStyle(.secondary) }
     }
   }
@@ -608,17 +608,17 @@ private struct SeasonPager<Page: View>: View {
     ScrollView(.horizontal, showsIndicators: false) {
       LazyHStack(spacing: 0) {
         ForEach(0..<count, id: \.self) { i in
-          content(i).containerRelativeFrame([.horizontal, .vertical]).id(i)
+          content(i).piliContainerRelativeFrame([.horizontal, .vertical]).id(i)
         }
-      }.scrollTargetLayout()
+      }.piliScrollTargetLayout()
     }
-    .scrollTargetBehavior(.paging)
-    .scrollPosition(id: $position)
-    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    .piliScrollTargetBehaviorPaging()
+    .piliScrollPosition(id: $position)
+    .piliScrollBounceBehavior(.basedOnSize, axes: .horizontal)
     .onAppear { if position == nil { position = page } }
     .onChange(of: position) { _, p in if let p, p != page { page = p } }
     .onChange(of: page) { _, p in
-      if position != p { withAnimation(.smooth(duration: 0.3)) { position = p } }
+      if position != p { withAnimation(.piliSmooth(duration: 0.3)) { position = p } }
     }
     .preference(key: ReplyPanelSwipeLock.self, value: page > 0)
   }
@@ -678,9 +678,9 @@ private struct SeasonGridPage: View {
         }
       }
       .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 24)
-      .scrollTargetLayout()
+      .piliScrollTargetLayout()
     }
-    .scrollPosition(id: $position, anchor: .center)
+    .piliScrollPosition(id: $position, anchor: .center)
     .onAppear { if position == nil, let focus { position = focus } }
   }
 }
@@ -1091,10 +1091,10 @@ struct SeasonDetailSheet: View {
           }
         }
       }
-      .listStyle(.insetGrouped).listSectionSpacing(12)
+      .listStyle(.insetGrouped).piliListSectionSpacing(12)
       .navigationTitle("作品详情").navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
     }
-    .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+    .piliPresentationDetents([.medium, .large]).piliPresentationDragIndicator(.visible)
   }
 }

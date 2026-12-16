@@ -89,7 +89,7 @@ struct CreatorHomePanel: View {
           .foregroundStyle(data.onAir ? Color.white : Color.accentColor)
           .frame(width: 40, height: 40)
           .background(data.onAir ? Color.pink : Color.accentColor.opacity(0.12), in: Circle())
-          .symbolEffect(.variableColor.iterative, options: .repeating, isActive: data.onAir)
+          .piliSymbolEffect(.variableColor.iterative, options: .repeating, isActive: data.onAir)
         VStack(alignment: .leading, spacing: 2) {
           Text(data.onAir ? "正在直播" : "直播间").font(.subheadline.weight(.semibold))
           if let t = data.roomTitle, !t.isEmpty {
@@ -237,7 +237,7 @@ struct CreatorMobileMedia: View {
         HStack {
           Spacer()
           Button {
-            withAnimation(.snappy) { asc.toggle() }
+            withAnimation(.piliSnappy) { asc.toggle() }
           } label: {
             Label(asc ? "正序" : "倒序", systemImage: "arrow.up.arrow.down").font(.subheadline)
           }.buttonStyle(.plain).foregroundStyle(.secondary)

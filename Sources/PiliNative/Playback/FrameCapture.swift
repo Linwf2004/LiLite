@@ -331,7 +331,7 @@ struct CaptureButton: View {
         Image(systemName: "camera").accessibilityLabel("截图与动图")
       }
     }
-    .piliSheet(isPresented: $sheet) { CapturePanel(player).presentationDetents([.medium, .large]) }
+    .piliSheet(isPresented: $sheet) { CapturePanel(player).piliPresentationDetents([.medium, .large]) }
   }
 }
 struct CapturePanel: View {

@@ -1,5 +1,4 @@
 import Foundation
-import os
 
 /// Who a media request presents itself as. Bilibili's CDN checks a signed address against the
 /// client it was issued to: addresses from the web player (`platform=pc` / `html5`) want a browser
@@ -52,18 +51,22 @@ enum MediaClientIdentity: Sendable, Equatable {
 
 /// The identity a loader settled on for one address: starts from what the address says and
 /// switches once if the CDN refuses it.
-final class MediaClientChoice: Sendable {
-  private let state: OSAllocatedUnfairLock<(identity: MediaClientIdentity, flipped: Bool)>
-  init(_ url: URL) { state = .init(initialState: (MediaClientIdentity.expected(for: url), false)) }
-  var current: MediaClientIdentity { state.withLock { $0.identity } }
+final class MediaClientChoice: @unchecked Sendable {
+  // NSLock instead of OSAllocatedUnfairLock (iOS 16+).
+  private let lock = NSLock()
+  private var state: (identity: MediaClientIdentity, flipped: Bool)
+  init(_ url: URL) { state = (MediaClientIdentity.expected(for: url), false) }
+  var current: MediaClientIdentity {
+    lock.lock(); defer { lock.unlock() }
+    return state.identity
+  }
   /// After a refusal by `used`: true when the other identity should be tried.
   func refused(_ used: MediaClientIdentity) -> Bool {
-    state.withLock { s in
-      if s.identity != used { return true }  // another request already switched
-      guard !s.flipped else { return false }
-      s.identity = used.other
-      s.flipped = true
-      return true
-    }
+    lock.lock(); defer { lock.unlock() }
+    if state.identity != used { return true }  // another request already switched
+    guard !state.flipped else { return false }
+    state.identity = used.other
+    state.flipped = true
+    return true
   }
 }

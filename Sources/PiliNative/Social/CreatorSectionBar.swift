@@ -3,7 +3,7 @@ import SwiftUI
 struct CreatorSectionBar: View {
   let tabs: [CreatorSpaceRecord.Tab]
   let selected: String
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   let select: (String) -> Void
   @State private var frames: [String: CGRect] = [:]
 
@@ -23,7 +23,7 @@ struct CreatorSectionBar: View {
               .foregroundStyle(near == tab.param ? Color.primary : Color.secondary)
               .padding(.horizontal, 16).padding(.vertical, 8)
               .contentShape(Capsule())
-              .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("sections")) } action: {
+              .piliOnGeometryChange(for: CGRect.self) { $0.frame(in: .named("sections")) } action: {
                 if frames[tab.param] != $0 { frames[tab.param] = $0 }
               }
           }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected : [])
@@ -32,10 +32,10 @@ struct CreatorSectionBar: View {
       .background(alignment: .topLeading) {
         PagerIndicator(choices: tabs.map(\.param), motion: motion, frames: frames)
       }
-      .coordinateSpace(.named("sections"))
+      .coordinateSpace(name: "sections")
       .padding(.horizontal, 16)
     }
-    .scrollClipDisabled()
+    .piliScrollClipDisabled()
     .padding(.bottom, 6)
   }
 }

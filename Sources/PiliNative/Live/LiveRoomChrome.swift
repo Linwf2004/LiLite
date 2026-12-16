@@ -111,8 +111,8 @@ struct LiveRoomTabs: View {
     }
     .padding(.horizontal, 16)
     }
-    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-    .animation(.snappy(duration: 0.25), value: selected)
+    .piliScrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    .animation(.piliSnappy(duration: 0.25), value: selected)
     .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
   }
 }
@@ -157,8 +157,8 @@ struct LiveChatFeed: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
       }
-      .scrollIndicators(.hidden)
-      .defaultScrollAnchor(.bottom)
+      .piliScrollIndicators(.hidden)
+      .piliDefaultScrollAnchor(.bottom)
       .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { drag in
         if drag.translation.height > 12, !reading { reading = true; lastSeen = lines.last?.id }
       })
@@ -373,7 +373,7 @@ struct LiveRoomPanelFrame<Content: View>: View {
       .frame(height: 50)
       .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
       content()
-        .scrollContentBackground(.hidden)
+        .piliScrollContentBackground(.hidden)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     .background(Color(white: 0.09))

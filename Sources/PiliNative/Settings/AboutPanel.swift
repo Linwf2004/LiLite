@@ -91,7 +91,7 @@ struct AboutPanel: View {
             Spacer()
             Text(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))
               .foregroundStyle(.secondary).monospacedDigit()
-              .contentTransition(.numericText())
+              .piliContentTransition(.numericText())
           }
         }
       }

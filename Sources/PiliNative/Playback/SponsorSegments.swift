@@ -278,7 +278,7 @@ struct SponsorList: View {
       }.disabled(
         model.timeline.source?.bvid == nil || model.duration <= 0)
     }.piliRefreshable { await model.reloadSponsors() }
-      .navigationDestination(isPresented: Binding(get: { inlineEditor && authoring }, set: { if inlineEditor { authoring = $0 } })) {
+      .piliNavigationDestination(isPresented: Binding(get: { inlineEditor && authoring }, set: { if inlineEditor { authoring = $0 } })) {
         SponsorEditor(model: model, embedded: true)
       }.piliSheet(isPresented: Binding(get: { !inlineEditor && authoring }, set: { if !inlineEditor { authoring = $0 } })) { SponsorEditor(model: model) }
   }

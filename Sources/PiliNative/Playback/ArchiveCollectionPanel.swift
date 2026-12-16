@@ -31,7 +31,7 @@ struct ArchiveCollectionPanel: View {
           dismiss()
         } label: {
           Image(systemName: "xmark").font(.system(size: 15, weight: .medium))
-            .foregroundStyle(.secondary).frame(width: 44, height: 44).contentShape(.rect)
+            .foregroundStyle(.secondary).frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel("关闭")
       }
@@ -42,8 +42,8 @@ struct ArchiveCollectionPanel: View {
         subscriptionID: subscriptionID, reversed: $reversed, play: play, close: { dismiss() })
     }
     .background(Color(uiColor: .systemBackground))
-    .presentationDetents([.medium, .large])
-    .presentationDragIndicator(.visible)
+    .piliPresentationDetents([.medium, .large])
+    .piliPresentationDragIndicator(.visible)
   }
 }
 
@@ -137,7 +137,7 @@ struct ArchiveCollectionList: View {
               let on = part.id == shown.id
               Button {
                 TouchFeedback.light()
-                withAnimation(.snappy(duration: 0.2)) { picked = part.id }
+                withAnimation(.piliSnappy(duration: 0.2)) { picked = part.id }
               } label: {
                 Text(part.title ?? "合集").officialFont(13, on ? .medium : .regular)
                   .foregroundStyle(on ? OfficialIntro.text1 : OfficialIntro.ga5)
@@ -215,7 +215,7 @@ struct ArchiveCollectionList: View {
             HStack(spacing: d(4)) {
               if playing {
                 Image(systemName: "waveform").officialSymbol(11, .semibold)
-                  .symbolEffect(.variableColor.iterative, options: .repeating)
+                  .piliSymbolEffect(.variableColor.iterative, options: .repeating)
                 Text("正在播放")
               } else if parts.count > 1 {
                 Text("共 \(parts.count)P")

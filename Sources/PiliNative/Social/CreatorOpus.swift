@@ -59,7 +59,7 @@ struct CreatorOpus: View {
                 }.buttonStyle(.plain)
               }
             }.padding(.horizontal, 16)
-          }.scrollClipDisabled()
+          }.piliScrollClipDisabled()
         }.padding(.top, 8)
       }
       CatalogGrid {

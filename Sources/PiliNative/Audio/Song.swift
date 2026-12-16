@@ -107,6 +107,6 @@ struct SongView: View {
       } catch { if !Task.isCancelled { issue = error.localizedDescription } }
     }
     .mediaMomentSheet($sharingMoment)
-    .navigationDestination(isPresented: $listen) { ListenView() }
+    .piliNavigationDestination(isPresented: $listen) { ListenView() }
   }
 }

@@ -188,7 +188,7 @@ struct CreatorWorks: View {
         }
       }
     }.navigationTitle(kind.rawValue).toolbar{if kind == .albums && firstAudio != nil{Button("播放全部",systemImage:"play.fill"){playAll=true}}}
-    .navigationDestination(isPresented:$playAll){if let id=firstAudio{AudioCardEntry(id:id,title:"",origin:.member(mid))}}
+    .piliNavigationDestination(isPresented:$playAll){if let id=firstAudio{AudioCardEntry(id:id,title:"",origin:.member(mid))}}
   }
 }
 struct CreatorCollections: View {

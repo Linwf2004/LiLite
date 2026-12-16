@@ -202,7 +202,7 @@ struct EpisodePlayer: View {
       }
       // Like the video page's intro: the page sits under the player and its tabs, and only a
       // list that reports itself is inset below them (and folds the player as it scrolls).
-      .defaultScrollAnchor(.top).reportsScrollCollapse()
+      .piliDefaultScrollAnchor(.top).reportsScrollCollapse()
     }
   }
   /// The inline player's own buttons, as on the video page: cast and 更多 at the top (bullet
@@ -317,7 +317,7 @@ struct EpisodePlayer: View {
         }
 
       }.padding(.horizontal, 16).padding(.vertical, 6).frame(maxWidth: .infinity)
-    }.defaultScrollAnchor(.top).reportsScrollCollapse()
+    }.piliDefaultScrollAnchor(.top).reportsScrollCollapse()
   }
   /// The tab bar's "点我发弹幕" pill with the bullet switch at its end, as on the video page and in
   /// the official client.
@@ -325,7 +325,7 @@ struct EpisodePlayer: View {
     HStack(spacing: 0) {
       Button {
         guard accounts.state.active != nil, episode.cid > 0 else { return }
-        withAnimation(.snappy(duration: 0.25)) { composeBullet = true }
+        withAnimation(.piliSnappy(duration: 0.25)) { composeBullet = true }
       } label: {
         // Shortened rather than cut off when a narrow column leaves it little room.
         ViewThatFits(in: .horizontal) {
@@ -380,7 +380,7 @@ struct EpisodePlayer: View {
         BulletQuickBar(
           cid: episode.cid, bvid: episode.bvid, uid: uid, time: { model.seconds },
           posted: { model.didPost($0, cid: episode.cid) },
-          close: { withAnimation(.snappy(duration: 0.25)) { composeBullet = false } },
+          close: { withAnimation(.piliSnappy(duration: 0.25)) { composeBullet = false } },
           draft: $bulletDraft)
         .transition(.move(edge: .bottom).combined(with: .opacity))
       }
@@ -452,7 +452,7 @@ struct EpisodePlayer: View {
       PiliNavigationStack {
         DanmakuStylePanel().toolbar { Button("完成") { bulletSettings = false } }
       }
-      .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+      .piliPresentationDetents([.medium, .large]).piliPresentationDragIndicator(.visible)
     }
     .piliSheet(isPresented: $listening, onDismiss: {
       if let transfer = listenTransfer,

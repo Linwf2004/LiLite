@@ -107,7 +107,7 @@ struct ProfileShelf: View {
                   }
                 }
                 // Three cards fill the row on a phone; wider rows fit more of the same size.
-                .containerRelativeFrame(.horizontal, alignment: .leading) { length, _ in
+                .piliContainerRelativeFrame(.horizontal, alignment: .leading) { length, _ in
                   let count = max(3, ((length + 12) / 150).rounded(.down))
                   return max(0, (length - 12 * (count - 1)) / count)
                 }
@@ -120,7 +120,7 @@ struct ProfileShelf: View {
               }
             }
           }
-        }.scrollIndicators(.hidden)
+        }.piliScrollIndicators(.hidden)
       } else if !ready && issue == nil {
         ProgressView()
       }

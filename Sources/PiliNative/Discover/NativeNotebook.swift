@@ -138,7 +138,7 @@ struct NativeNotebook: View {
       .toolbar {
         if editing {
           ToolbarItem(placement: .primaryAction) { EditButton() }
-          ToolbarItemGroup(placement: .bottomBar) {
+          ToolbarItemGroup(placement: .piliBottomBar) {
             Button { draft?.blocks.append(.init()) } label: { Label("添加文字", systemImage: "text.append") }
             PhotosPicker(selection: $pick, matching: .images) { Label("从照片添加", systemImage: "photo") }
             if activePlayback, part != nil {

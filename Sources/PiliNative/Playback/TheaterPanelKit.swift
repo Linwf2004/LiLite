@@ -32,8 +32,8 @@ struct TheaterPanelPage: ViewModifier {
       // The stack is UIKit's and hands its pages the window's safe area, which in landscape is as
       // wide on the side without the island; the panel keeps clear of the island itself.
       .ignoresSafeArea(.container, edges: .horizontal)
-      .scrollContentBackground(.hidden)
-      .toolbar(.hidden, for: .navigationBar)
+      .piliScrollContentBackground(.hidden)
+      .piliToolbarVisibility(.hidden, for: .navigationBar)
       .safeAreaInset(edge: .top, spacing: 0) {
         if let title { TheaterPanelHeader(title: title) }
       }
@@ -170,13 +170,13 @@ struct TheaterPanelSlider: View {
         Text(title).font(.system(size: 14))
         Spacer(minLength: 8)
         Text(text(value)).font(.system(size: 13).monospacedDigit()).foregroundStyle(.white.opacity(0.6))
-          .contentTransition(.numericText())
+          .piliContentTransition(.numericText())
       }
       Slider(value: $value, in: range, step: step).tint(.accentColor)
         .accessibilityLabel(title).accessibilityValue(text(value))
     }
     .padding(.horizontal, 16).padding(.vertical, 6)
-    .sensoryFeedback(.selection, trigger: ticks ? value : 0)
+    .piliSensoryFeedbackSelection(trigger: ticks ? value : 0)
   }
 }
 

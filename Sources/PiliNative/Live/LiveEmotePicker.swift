@@ -15,7 +15,7 @@ struct LiveEmotePicker: View {
         ScrollView(.horizontal) {
           HStack(spacing:6) { ForEach(groups.indices,id:\.self){i in
             let p=groups[i]
-            Button {withAnimation(.snappy(duration:0.2)){index=i}} label:{
+            Button {withAnimation(.piliSnappy(duration:0.2)){index=i}} label:{
               HStack(spacing:6) {
                 if let url=p.current_cover.flatMap(GalleryPicture.source){
                   RemoteArtwork(url:url){$0.resizable().scaledToFit()} placeholder:{Color.clear}.frame(width:24,height:24)
@@ -27,7 +27,7 @@ struct LiveEmotePicker: View {
               .background(i==index ? Color(uiColor:.tertiarySystemFill):Color.clear,in:Capsule())
             }.buttonStyle(.plain).accessibilityAddTraits(i==index ? .isSelected:[])
           }}.padding(.horizontal,16).padding(.vertical,8)
-        }.scrollIndicators(.hidden)
+        }.piliScrollIndicators(.hidden)
         Divider()
         Text(group.insertsText ? "点按插入弹幕" : "点按发送表情").font(.caption).foregroundStyle(.tertiary).padding(.top,8)
         ScrollView {LazyVGrid(columns:[GridItem(.adaptive(minimum:62))],spacing:10){
@@ -49,7 +49,7 @@ struct LiveEmotePicker: View {
       else {ProgressView()}
     }.navigationTitle("直播表情").navigationBarTitleDisplayMode(.inline)
       .toolbar{ToolbarItem(placement:.confirmationAction){Button("关闭"){dismiss()}}}
-      .presentationDetents([.medium,.large])
+      .piliPresentationDetents([.medium,.large])
       .task(id:"\(room):\(owner):\(retry)"){
         groups=nil;issue=nil;index=0
         do {

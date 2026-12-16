@@ -53,8 +53,8 @@ extension View {
 /// whenever the page's state changes, and the `withAnimation` around such a change never reached
 /// it — the intro opened in one jump. Read inside the intro, a change redraws it in place, in the
 /// tap's transaction.
-@Observable final class IntroExpansion {
-  var open = false
+final class IntroExpansion: ObservableObject {
+  @Published var open = false
 }
 
 extension OfficialIntro {
@@ -78,7 +78,7 @@ struct HeightReveal<Content: View>: View {
   var body: some View {
     content()
       .fixedSize(horizontal: false, vertical: true)
-      .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+      .piliOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
         // Content that grows while open (tags arriving) eases to its new height too.
         withAnimation(open && full > 0 ? OfficialIntro.expand : nil) { full = height }
       }
@@ -229,7 +229,7 @@ struct IntroStaffs: View {
         .navigationTitle("创作团队").navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("关闭") { showsAll = false } } }
       }
-      .presentationDetents([.medium, .large])
+      .piliPresentationDetents([.medium, .large])
     }
   }
 }
@@ -284,7 +284,7 @@ struct IntroSeasonRow: View {
         Text("合集 · " + title).officialFont(14).foregroundStyle(OfficialIntro.text1).lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .leading)
         Image(systemName: "waveform").officialSymbol(11, .semibold)
-          .symbolEffect(.variableColor.iterative, options: .repeating)
+          .piliSymbolEffect(.variableColor.iterative, options: .repeating)
           .frame(width: d(38), height: d(14), alignment: .trailing)
         if let position {
           Text(position).officialFont(12).monospacedDigit().padding(.leading, d(4))

@@ -72,7 +72,7 @@ private struct EmbeddedSitePage: View {
         if noteOID != nil && browser.noteFinishTapped {
           ToolbarItem(placement: .confirmationAction) { Button("返回笔记列表") { dismiss() } }
         }
-        ToolbarItemGroup(placement: .bottomBar) {
+        ToolbarItemGroup(placement: .piliBottomBar) {
           Button {
             if browser.back { browser.web.goBack() } else { dismiss() }
           } label: {

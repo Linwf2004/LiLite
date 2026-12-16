@@ -66,7 +66,7 @@ struct DynamicEntityInput<Accessory: View>: View {
       accessory()
       Spacer(minLength: 0)
     }
-    .navigationDestination(isPresented: $voting) {
+    .piliNavigationDestination(isPresented: $voting) {
       NewVote(existing: existingVote) { v in
         guard accounts.state.active == uid else { return }
         let original = draft.momentRange(kind: 4)?.0

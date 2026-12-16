@@ -125,12 +125,12 @@ struct ArchivePlaybackOptions: View {
           Text(notice).font(.footnote).foregroundStyle(.secondary).listRowBackground(Color.clear)
         }
       }
-      .listStyle(.insetGrouped).listSectionSpacing(12)
+      .listStyle(.insetGrouped).piliListSectionSpacing(12)
       .buttonStyle(.plain)
       .navigationTitle("更多").navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
     }
-    .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+    .piliPresentationDetents([.medium, .large]).piliPresentationDragIndicator(.visible)
   }
   private var speedRow: some View {
     VStack(alignment: .leading, spacing: 10) {
@@ -177,7 +177,7 @@ struct ArchivePlaybackOptions: View {
         }
         Button { capturing = true } label: { ArchiveToolChip(title: "截图", symbol: "camera") }
           .disabled(!model.ready)
-          .sheet(isPresented: $capturing) { CapturePanel(model.engine).presentationDetents([.medium, .large]) }
+          .sheet(isPresented: $capturing) { CapturePanel(model.engine).piliPresentationDetents([.medium, .large]) }
         OutputRouteButton().frame(width: 34, height: 34).disabled(!model.engine.supportsSystemVideo)
           .background(Color(uiColor: .secondarySystemBackground), in: Circle())
       }

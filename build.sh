@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Native macOS build: Xcode project LiLite.xcodeproj around the PiliNative SwiftPM package.
 #   ./build.sh --sim               Debug for the iOS Simulator, install + launch (PILI_SIM=<udid|name>, default: booted)
-#   ./build.sh --prepare           build MediaKit libraries (device + simulator) and stage Firebase, then use Xcode
+#   ./build.sh --prepare           build MediaKit libraries (device + simulator), then use Xcode
 #   ./build.sh                     Debug, device, unsigned      -> dist/PiliNative.ipa
 #   ./build.sh --release           Release, device, unsigned    -> dist/PiliNative-release-unsigned.ipa
 #   ./build.sh --release-personal  Release, device, unsigned, personal-team discovery
@@ -58,8 +58,8 @@ done
 rm -rf "$vendor/PiliMediaVendor.xcframework"
 xcodebuild -create-xcframework "${slices[@]}" -output "$vendor/PiliMediaVendor.xcframework" >/dev/null
 
-# --- Firebase static frameworks (device + simulator slices) and resources -> FirebaseSDK/.
-firebase=$(/usr/bin/python3 "$root/Tools/firebase_sdk.py" "$root")
+# --- Firebase is disabled on the ios15 branch (Telemetry.m is a no-op stub):
+# no SDK download/staging, and the IPA carries no GoogleService-Info.plist.
 if [[ $mode == --prepare ]]; then
   echo "Prepared. Open LiLite.xcodeproj in Xcode, or run ./build.sh --sim."
   exit 0
@@ -135,7 +135,7 @@ package="$root/build/package"
 rm -rf "$package"; mkdir -p "$package/Payload"
 ditto "$app" "$package/Payload/PiliNative.app"
 (cd "$package" && zip -qry PiliNative.ipa Payload)
-inspect=(/usr/bin/python3 "$root/Tools/inspect_ipa.py" --firebase-plist "$firebase/GoogleService-Info.plist" --discovery "$discovery")
+inspect=(/usr/bin/python3 "$root/Tools/inspect_ipa.py" --discovery "$discovery")
 if [[ $signed == 1 ]]; then inspect+=(--signed); fi
 "${inspect[@]}" "$package/PiliNative.ipa"
 cp "$package/PiliNative.ipa" "$root/dist/$outfile"

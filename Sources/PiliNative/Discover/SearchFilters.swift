@@ -74,7 +74,7 @@ struct SearchFilterForm: View {
         ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
       }
     }
-    .presentationDetents([.medium, .large])
+    .piliPresentationDetents([.medium, .large])
   }
   private func group<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
     VStack(alignment: .leading, spacing: 10) {
@@ -95,7 +95,7 @@ struct FlowChoices<Item: Hashable>: View {
         let on = item == selection
         Button {
           TouchFeedback.light()
-          withAnimation(.snappy(duration: 0.2)) { selection = item }
+          withAnimation(.piliSnappy(duration: 0.2)) { selection = item }
         } label: {
           Text(title(item)).font(.footnote.weight(on ? .semibold : .regular))
             .foregroundStyle(on ? Color.accentColor : Color.primary)

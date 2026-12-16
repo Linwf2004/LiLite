@@ -46,10 +46,8 @@ struct NotebookBlockEditor: View {
       } else if let text = block.words {
         if editable {
           HStack {
-            TextField(
-              "写下笔记", text: Binding(get: { block.words ?? "" }, set: { block.setText($0) }),
-              axis: .vertical
-            ).fontWeight(block.attributes["bold"] as? Bool == true ? .bold : .regular).italic(
+            PiliAxisTextField(
+              "写下笔记", text: Binding(get: { block.words ?? "" }, set: { block.setText($0) })).fontWeight(block.attributes["bold"] as? Bool == true ? .bold : .regular).italic(
               block.attributes["italic"] as? Bool == true)
             Menu {
               ForEach(
@@ -135,7 +133,7 @@ struct NotebookFrame: View {
       .navigationTitle("视频截图").navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
     }
-    .presentationDetents([.medium, .large])
+    .piliPresentationDetents([.medium, .large])
     .onAppear { if allowed() { capture.capture(gif: false, length: 1, fps: 1) } }.onDisappear {
       capture.close()
     }

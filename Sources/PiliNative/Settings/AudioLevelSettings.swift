@@ -45,7 +45,7 @@ private struct SoundPreset: View {
         }
       }
       Section("自定义滤镜") {
-        TextField("loudnorm=I=-16:LRA=11:TP=-1.5", text: $custom, axis: .vertical)
+        PiliAxisTextField("loudnorm=I=-16:LRA=11:TP=-1.5", text: $custom)
           .autocorrectionDisabled().textInputAutocapitalization(.never)
         Button("应用") {
           let proposed = custom.trimmingCharacters(in: .whitespacesAndNewlines)

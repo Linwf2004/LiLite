@@ -67,7 +67,7 @@ struct NightCanvas: ViewModifier {
   @AppStorage("appearance.pureBlack") private var pure = false
   func body(content: Content) -> some View {
     let active = pure && scheme == .dark
-    content.scrollContentBackground(active ? .hidden : .automatic)
+    content.piliScrollContentBackground(active ? .hidden : .automatic)
       .background { if active { Color.black.ignoresSafeArea() } }
       .modifier(NativeNavigationBackground(black: active))
   }

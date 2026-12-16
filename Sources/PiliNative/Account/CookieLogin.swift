@@ -12,7 +12,7 @@ struct CookieLogin: View {
       HStack(alignment: .top, spacing: 12) {
         Image(systemName: "birthday.cake").font(.body.weight(.medium)).foregroundStyle(.secondary)
           .frame(width: 24).padding(.top, 14)
-        TextField("Cookie", text: $input, axis: .vertical).lineLimit(1...10)
+        PiliAxisTextField("Cookie", text: $input).piliLineLimit(1...10)
           .font(.callout.monospaced()).textInputAutocapitalization(.never).autocorrectionDisabled()
           .privacySensitive().padding(.vertical, 13)
           .onChange(of: input) { _, value in

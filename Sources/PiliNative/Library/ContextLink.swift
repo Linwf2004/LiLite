@@ -21,7 +21,7 @@ private struct ContextPushHost: ViewModifier {
         target = view
         shown = true
       })
-      .navigationDestination(isPresented: $shown) { target }
+      .piliNavigationDestination(isPresented: $shown) { target }
   }
 }
 extension View {

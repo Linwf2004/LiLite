@@ -10,7 +10,7 @@ struct LoginTabStrip<Tab: Hashable>: View {
       ForEach(tabs, id: \.tab) { item in
         let on = item.tab == selection
         Button {
-          withAnimation(.snappy(duration: 0.25)) { selection = item.tab }
+          withAnimation(.piliSnappy(duration: 0.25)) { selection = item.tab }
         } label: {
           VStack(spacing: 4) {
             Image(systemName: item.symbol).font(.system(size: 19, weight: .medium)).frame(height: 24)
@@ -95,7 +95,7 @@ struct LoginPane<Content: View>: View {
       .padding(.horizontal, 24).padding(.bottom, 28)
       .frame(maxWidth: 480).frame(maxWidth: .infinity)
     }
-    .scrollDismissesKeyboard(.interactively)
+    .piliScrollDismissesKeyboard(.interactively)
   }
 }
 

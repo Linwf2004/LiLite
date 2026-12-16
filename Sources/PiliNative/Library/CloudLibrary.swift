@@ -68,7 +68,7 @@ struct CloudLibraryView: View {
             let on = kind.resource(v).map(selection.contains) == true
             Image(systemName: on ? "checkmark.circle.fill" : "circle")
               .font(.title3).foregroundStyle(on ? Color.accentColor : Color.secondary)
-              .contentTransition(.symbolEffect(.replace))
+              .piliContentTransition(.symbolEffect(.replace))
             v.label
           }
         }.disabled(kind.resource(v) == nil || busy)

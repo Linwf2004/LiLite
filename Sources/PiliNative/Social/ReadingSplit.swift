@@ -36,7 +36,7 @@ struct ReadingSplit<Story: View, Panel: View>: View {
               Text("正文宽度 \(Int(percent.rounded()))%")
               Slider(value: $percent, in: 10...90).accessibilityLabel("正文宽度")
               Button("恢复 60:40") { percent = 60 }
-            }.frame(width: 220).padding().presentationCompactAdaptation(.popover)
+            }.frame(width: 220).padding().piliPresentationCompactAdaptation(.popover)
           }
         }
       } else if hasPanel {

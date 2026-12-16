@@ -35,7 +35,7 @@ private struct MomentNavigation: ViewModifier {
       // own, and a second one on the same view can be ignored.
       .background {
         Color.clear.frame(width: 0, height: 0)
-          .navigationDestination(item: $target) { MomentTargetView(target: $0) }
+          .piliNavigationDestination(item: $target) { MomentTargetView(target: $0) }
       }
   }
 }
@@ -579,7 +579,7 @@ struct DynamicActionBar: View {
         } label: {
           item(liked ? "hand.thumbsup.fill" : "hand.thumbsup", count(shown) ?? "点赞")
             .foregroundStyle(liked ? Color.accentColor : Color.secondary)
-            .contentTransition(.symbolEffect(.replace))
+            .piliContentTransition(.symbolEffect(.replace))
         }.disabled(busy).accessibilityLabel(liked ? "取消点赞" : "点赞")
       }
     } else {

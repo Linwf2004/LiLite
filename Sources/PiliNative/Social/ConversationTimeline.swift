@@ -42,7 +42,7 @@ struct ConversationTimeline<Row: View>: View {
             }
           }
         }.padding()
-      }.defaultScrollAnchor(.bottom).simultaneousGesture(
+      }.piliDefaultScrollAnchor(.bottom).simultaneousGesture(
         DragGesture(minimumDistance: 12).onChanged { _ in allowLoad = true }
       )
       .piliRefreshable { cancelRequest(); await load(older: false, proxy: proxy) }

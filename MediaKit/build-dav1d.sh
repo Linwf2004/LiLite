@@ -5,8 +5,8 @@ digest=686616b7c69eb88d44459391ab25cac13b6647a3b288835c5784e71c1514a5c5
 mode=${1:-ios}
 case "$mode" in ios|iossim|host) ;; *) exit 2;; esac
 # iossim: arm64 iOS Simulator build of the same recipe (macOS host only).
-sdkname=iphoneos; triple=arm64-apple-ios17.0
-if [[ "$mode" == iossim ]]; then sdkname=iphonesimulator; triple=arm64-apple-ios17.0-simulator; fi
+sdkname=iphoneos; triple=arm64-apple-ios15.0
+if [[ "$mode" == iossim ]]; then sdkname=iphonesimulator; triple=arm64-apple-ios15.0-simulator; fi
 base="${PILI_DECODER_CACHE:-$HOME/.cache/piliplus-native/tools/decoder-build}"
 mkdir -p "$base"
 archive="$base/dav1d-$version.tar.xz"
@@ -35,7 +35,7 @@ if [[ ! -f "$out/.ready" ]]; then
     else sdk="${PILI_IOS_SDK:-$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk}"; cc=$(command -v clang); ar=$(command -v llvm-ar); strip=$(command -v llvm-strip || command -v true)
       linker="${PILI_IOS_LINKER:-$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld}"
       sdkversion=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["Version"])' "$sdk/SDKSettings.json")
-      ldargs=", '--ld-path=$linker', '-Wl,-platform_version,ios,17.0,$sdkversion'"
+      ldargs=", '--ld-path=$linker', '-Wl,-platform_version,ios,15.0,$sdkversion'"
     fi
     cat >"$out/cross.ini" <<EOF
 [binaries]

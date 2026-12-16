@@ -189,7 +189,7 @@ struct ProfileEditor: View {
         ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
       }
     }
-    .listStyle(.insetGrouped).listSectionSpacing(16)
+    .listStyle(.insetGrouped).piliListSectionSpacing(16)
     .navigationTitle("编辑资料").navigationBarTitleDisplayMode(.inline)
     .task(id: "\(uid):\(accounts.state.active ?? ""):\(epoch)") {
       guard uid == accounts.state.active else { info = nil; field = nil; issue = "账号已切换"; return }
@@ -297,7 +297,7 @@ private struct ProfileFieldEditor: View {
         if let terms, !terms.allow || !terms.verified { Section { official } }
       case .bio:
         Section {
-          TextField(initial.isEmpty ? "介绍一下自己" : initial, text: $draft, axis: .vertical).lineLimit(4...6)
+          PiliAxisTextField(initial.isEmpty ? "介绍一下自己" : initial, text: $draft).piliLineLimit(4...6)
         } footer: {
           HStack {
             Spacer()
@@ -321,7 +321,7 @@ private struct ProfileFieldEditor: View {
     }
     .navigationTitle("修改" + (field == .birth ? "出生年月" : field.rawValue))
     .navigationBarTitleDisplayMode(.inline)
-    .presentationDetents(field == .birth ? [.large] : [.medium, .large])
+    .piliPresentationDetents(field == .birth ? [.large] : [.medium, .large])
     .toolbar {
       ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() }.disabled(busy) }
       ToolbarItem(placement: .confirmationAction) {

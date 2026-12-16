@@ -90,11 +90,11 @@ struct ArchiveActionColumn: View {
         .frame(width: d(30), height: d(30))
       Text(title).officialFont(10).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
         .foregroundStyle(active ? Color.accentColor : OfficialIntro.ga5)
-        .contentTransition(.numericText())
+        .piliContentTransition(.numericText())
     }
     .padding(.top, d(3))
     .animation(.easeOut(duration: 0.2), value: active)
-    .animation(.snappy(duration: 0.25), value: title)
+    .animation(.piliSnappy(duration: 0.25), value: title)
     .frame(minWidth: 56, maxWidth: fills ? .infinity : 64)
     .frame(height: d(58), alignment: .top).contentShape(Rectangle())
   }
@@ -111,7 +111,7 @@ private struct ActionPop: ViewModifier {
     } keyframes: { _ in
       KeyframeTrack {
         CubicKeyframe(reduce ? 1 : (lit ? 1.28 : 0.86), duration: 0.12)
-        SpringKeyframe(1, duration: 0.42, spring: .bouncy(duration: 0.42, extraBounce: 0.2))
+        SpringKeyframe(1, duration: 0.42, spring: .piliBouncy(duration: 0.42, extraBounce: 0.2))
       }
     }
   }

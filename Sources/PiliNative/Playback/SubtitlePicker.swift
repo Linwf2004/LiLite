@@ -151,7 +151,7 @@ struct SubtitlePanel: View {
       }
     }
     .navigationTitle("字幕").navigationBarTitleDisplayMode(.inline)
-    .presentationDetents([.medium, .large])
+    .piliPresentationDetents([.medium, .large])
     .toolbar { if done { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } } }
       .fileImporter(isPresented: $importing, allowedContentTypes: allowed) { answer in
         do {

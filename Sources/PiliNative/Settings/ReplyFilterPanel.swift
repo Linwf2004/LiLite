@@ -63,9 +63,9 @@ struct ReplyFilterPanel: View {
       }
       .settingAnchor("ReplyFilterPanel/评论过滤")
       Section {
-        TextField("屏蔽关键词或正则表达式", text: $rules.pattern, axis: .vertical)
+        PiliAxisTextField("屏蔽关键词或正则表达式", text: $rules.pattern)
           .settingAnchor("ReplyFilterPanel/屏蔽关键词或正则表达式")
-          .lineLimit(2...6).font(.callout.monospaced())
+          .piliLineLimit(2...6).font(.callout.monospaced())
           .textInputAutocapitalization(.never).autocorrectionDisabled()
       } header: {
         Text("关键词屏蔽")

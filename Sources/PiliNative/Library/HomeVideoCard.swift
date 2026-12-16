@@ -42,7 +42,7 @@ struct HomeVideoCard: View {
         .cardZoomCover(radius: HomeCardStyle.radius)
       VStack(alignment: .leading, spacing: 6) {
         Text(video.title).font(.subheadline).foregroundStyle(.primary)
-          .lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+          .piliLineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
         footer.font(.caption).frame(height: 20, alignment: .leading)
           .padding(.trailing, 26)
       }

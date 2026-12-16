@@ -95,7 +95,7 @@ struct IMShareSheet: View {
         }.disabled(started)
       }
       Section("附言") {
-        TextField("说点什么（可选）", text: $note, axis: .vertical).lineLimit(1...4).disabled(started).onChange(of: note) {
+        PiliAxisTextField("说点什么（可选）", text: $note).piliLineLimit(1...4).disabled(started).onChange(of: note) {
           _, s in if s.count > 100 { note = String(s.prefix(100)) }
         }
       }

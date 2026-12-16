@@ -111,7 +111,7 @@ struct ReplyRichText: View {
       .overlay(alignment: .bottomTrailing) {
         if expandable && collapsed && overflow {
           Button {
-            withAnimation(.snappy(duration: 0.25)) { expanded = true }
+            withAnimation(.piliSnappy(duration: 0.25)) { expanded = true }
           } label: {
             HStack(spacing: 0) {
               Text("… ").foregroundStyle(.primary)
@@ -128,7 +128,7 @@ struct ReplyRichText: View {
         }
       }
       if expandable && maxLines > 0 && expanded {
-        Button("收起") { withAnimation(.snappy(duration: 0.25)) { expanded = false } }
+        Button("收起") { withAnimation(.piliSnappy(duration: 0.25)) { expanded = false } }
           .buttonStyle(.plain).foregroundStyle(.tint)
           .font(Font(UIFont.preferredFont(forTextStyle: .footnote)))
       }
@@ -266,6 +266,23 @@ private struct ReplyTextBody: UIViewRepresentable {
     var overflow: Bool?
     var content: ContentKey?
     var measured: (width: CGFloat, result: CGSize)?
+    // iOS 15 equivalents of the UITextItem actions below.
+    func textView(
+      _ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange,
+      interaction: UITextItemInteraction
+    ) -> Bool {
+      open(URL)
+      return false
+    }
+    func textView(
+      _ textView: UITextView, shouldInteractWith textAttachment: NSTextAttachment,
+      in characterRange: NSRange, interaction: UITextItemInteraction
+    ) -> Bool {
+      guard let item = items[ObjectIdentifier(textAttachment)] else { return true }
+      EmotePreview.present(item, from: textView, range: characterRange, open: open)
+      return false
+    }
+    @available(iOS 17, *)
     func textView(
       _ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction
     ) -> UIAction? {
@@ -281,6 +298,7 @@ private struct ReplyTextBody: UIViewRepresentable {
       default: return defaultAction
       }
     }
+    @available(iOS 17, *)
     func textView(
       _ textView: UITextView, menuConfigurationFor textItem: UITextItem, defaultMenu: UIMenu
     ) -> UITextItem.MenuConfiguration? {
@@ -390,6 +408,7 @@ private struct ReplyTextBody: UIViewRepresentable {
     v.textContainer.lineBreakMode = .byWordWrapping
     return v
   }()
+  @available(iOS 16, *)
   func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
     guard let w = proposal.width, w.isFinite, w > 0 else { return nil }
     if let hit = context.coordinator.measured, hit.width == w { return hit.result }

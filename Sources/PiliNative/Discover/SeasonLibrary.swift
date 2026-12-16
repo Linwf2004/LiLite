@@ -93,7 +93,7 @@ struct FollowedSeasons: View {
                 Image(systemName: selected.contains(s.id) ? "checkmark.circle.fill" : "circle")
                   .piliSymbol(size: 20)
                   .foregroundStyle(selected.contains(s.id) ? Color.accentColor : Color.secondary)
-                  .contentTransition(.symbolEffect(.replace))
+                  .piliContentTransition(.symbolEffect(.replace))
                 FollowedSeasonRow(season: s, cinema: type == 2) { EmptyView() }
               }
             }.buttonStyle(.plain)
@@ -169,7 +169,7 @@ struct FollowedSeasons: View {
             Button {
               guard !current else { return }
               TouchFeedback.light()
-              withAnimation(.snappy(duration: 0.28)) { type = kind }
+              withAnimation(.piliSnappy(duration: 0.28)) { type = kind }
             } label: {
               VStack(spacing: 5) {
                 // The semibold title's width reserved, so the weight change never shifts the tabs.
@@ -196,7 +196,7 @@ struct FollowedSeasons: View {
           Button {
             guard !current else { return }
             TouchFeedback.light()
-            withAnimation(.snappy(duration: 0.25)) { status = value }
+            withAnimation(.piliSnappy(duration: 0.25)) { status = value }
           } label: {
             Text(statusText(value))
               .piliFont(size: 13, weight: current ? .semibold : .regular)
@@ -209,7 +209,7 @@ struct FollowedSeasons: View {
         if mine {
           Button {
             TouchFeedback.light()
-            withAnimation(.snappy(duration: 0.25)) {
+            withAnimation(.piliSnappy(duration: 0.25)) {
               selecting.toggle()
               selected = []
             }

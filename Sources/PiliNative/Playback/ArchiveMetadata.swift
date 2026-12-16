@@ -23,7 +23,7 @@ struct ArchiveMetadata:View{
             if video.is_upower_exclusive == true{chip("充电专属")}else if video.rights?.is_stein_gate==1{chip("互动视频")}
             ForEach(labels,id:\.self){chip($0)}
           }
-        }.scrollClipDisabled().padding(.bottom, d(6))
+        }.piliScrollClipDisabled().padding(.bottom, d(6))
       }
       HStack(alignment: .top, spacing: d(8)) {
         title.layoutPriority(1).contextMenu{copyActions}
@@ -66,13 +66,13 @@ struct ArchiveMetadata:View{
     let measured=oneLine>0 && allLines>0
     return ZStack(alignment:.topLeading){
       Text(video.title).officialFont(16, .medium).lineLimit(1)
-        .onGeometryChange(for:CGFloat.self){$0.size.height} action:{oneLine=$0}
+        .piliOnGeometryChange(for:CGFloat.self){$0.size.height} action:{oneLine=$0}
         .opacity(expanded ? 0 : 1)
       // Not selectable: selection read quick taps as a double tap (select a word), so a second
       // tap mid-way never turned the intro round. Copying is in the long-press menu.
       Text(video.title).officialFont(16, .medium)
         .fixedSize(horizontal:false,vertical:true)
-        .onGeometryChange(for:CGFloat.self){$0.size.height} action:{allLines=$0}
+        .piliOnGeometryChange(for:CGFloat.self){$0.size.height} action:{allLines=$0}
         .opacity(expanded ? 1 : 0)
         .allowsHitTesting(expanded)
     }

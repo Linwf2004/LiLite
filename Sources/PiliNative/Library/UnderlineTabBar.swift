@@ -20,7 +20,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
         HStack(spacing: 0) {
           ForEach(items, id: \.self) { tab($0).frame(maxWidth: .infinity) }
         }
-        .coordinateSpace(.named("underline.tabs"))
+        .coordinateSpace(name: "underline.tabs")
         .overlay(alignment: .bottomLeading) { follower }
       } else {
         ScrollViewReader { proxy in
@@ -29,11 +29,11 @@ struct UnderlineTabBar<Item: Hashable>: View {
               ForEach(items, id: \.self) { tab($0).id($0) }
             }
             .padding(.horizontal, 6)
-            .coordinateSpace(.named("underline.tabs"))
+            .coordinateSpace(name: "underline.tabs")
             .overlay(alignment: .bottomLeading) { follower }
           }
           .onChange(of: selection) { _, value in
-            withAnimation(.snappy(duration: 0.25)) { proxy.scrollTo(value, anchor: .center) }
+            withAnimation(.piliSnappy(duration: 0.25)) { proxy.scrollTo(value, anchor: .center) }
           }
         }
       }
@@ -57,7 +57,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
         reselect?()
       } else {
         TouchFeedback.light()
-        withAnimation(.snappy(duration: 0.25)) { selection = item }
+        withAnimation(.piliSnappy(duration: 0.25)) { selection = item }
       }
     } label: {
       VStack(spacing: 5) {
@@ -75,7 +75,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
       .padding(.horizontal, 12)
       .frame(maxHeight: .infinity)
       .contentShape(Rectangle())
-      .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("underline.tabs")).midX } action: {
+      .piliOnGeometryChange(for: CGFloat.self) { $0.frame(in: .named("underline.tabs")).midX } action: {
         if centers[item] != $0 { centers[item] = $0 }
       }
     }
@@ -89,7 +89,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
 private struct FollowingUnderline<Item: Hashable>: View {
   let items: [Item]
   let centers: [Item: CGFloat]
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   var body: some View {
     let p = min(max(0, motion.progress), CGFloat(max(0, items.count - 1)))
     let i = Int(p.rounded(.down))

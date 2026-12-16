@@ -67,7 +67,7 @@ struct ReplyPanelStack: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .allowsHitTesting(!items.isEmpty)
-    .animation(.smooth(duration: 0.3), value: items.map(\.id))
+    .animation(.piliSmooth(duration: 0.3), value: items.map(\.id))
   }
   private func close(_ id: UUID) {
     items.removeAll { $0.id == id }
@@ -88,7 +88,7 @@ private struct ReplyPanelChrome<Content: View>: View {
           close()
         } label: {
           Image(systemName: "xmark").font(.system(size: 15, weight: .medium))
-            .foregroundStyle(.secondary).frame(width: 44, height: 44).contentShape(.rect)
+            .foregroundStyle(.secondary).frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel("关闭")
       }
@@ -168,10 +168,10 @@ private struct ReplyPanelDrag: ViewModifier {
               axis = nil
               let far = drag > 110 || (drag > 30 && g.predictedEndTranslation.width > 260)
               if far {
-                withAnimation(.smooth(duration: 0.22)) { drag = 600 }
+                withAnimation(.piliSmooth(duration: 0.22)) { drag = 600 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { close() }
               } else {
-                withAnimation(.smooth(duration: 0.25)) { drag = 0 }
+                withAnimation(.piliSmooth(duration: 0.25)) { drag = 0 }
               }
             } else if fromHeader {
               axis = nil
@@ -186,17 +186,17 @@ private struct ReplyPanelDrag: ViewModifier {
           passed = false
           if axis == .horizontal {
             axis = nil
-            withAnimation(.smooth(duration: 0.25)) { drag = 0 }
+            withAnimation(.piliSmooth(duration: 0.25)) { drag = 0 }
           } else if fromHeader {
             axis = nil
             fromHeader = false
-            withAnimation(.smooth(duration: 0.28)) { pull = 0 }
+            withAnimation(.piliSmooth(duration: 0.28)) { pull = 0 }
           }
         }
       }
-      .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = max(1, $0) }
+      .piliOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = max(1, $0) }
       .onPreferenceChange(ReplyPanelSwipeLock.self) { locked = $0 }
-      .coordinateSpace(.named(Self.space))
+      .coordinateSpace(name: Self.space)
   }
   private func settle(_ value: CGFloat, velocity: CGFloat) {
     let far = value > min(150, height * 0.28) || (value > 12 && velocity > 650)
@@ -205,7 +205,7 @@ private struct ReplyPanelDrag: ViewModifier {
       // The removal transition carries the panel on down from where the finger left it.
       close()
     } else {
-      withAnimation(.smooth(duration: 0.28)) { pull = 0 }
+      withAnimation(.piliSmooth(duration: 0.28)) { pull = 0 }
     }
   }
 }
@@ -370,7 +370,7 @@ private struct ReplyPanelPullMarker: UIViewRepresentable {
 /// Places the panels from the player's lower edge down, following the paused player as it
 /// folds (only this view observes the fold, so scrolling doesn't re-render the page).
 struct FoldAwareReplyPanels: View {
-  let fold: PanelFold
+  @ObservedObject var fold: PanelFold
   let active: Bool
   let playerHeight: CGFloat
   @Binding var items: [ReplyPanelItem]

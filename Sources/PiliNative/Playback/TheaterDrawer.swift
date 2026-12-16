@@ -112,9 +112,9 @@ struct TheaterTools: View {
         model: model, preferences: model.preferences, picture: PictureSession.shared(model.engine),
         captions: model.captions, subject: subject, playlist: playlist != nil,
         route: $route, close: close)
-        .navigationDestination(item: $route) { page($0) }
+        .piliNavigationDestination(item: $route) { page($0) }
     }
-    .scrollContentBackground(.hidden)
+    .piliScrollContentBackground(.hidden)
     .padding(insets)
     .environment(\.colorScheme, .dark)
   }
@@ -327,7 +327,7 @@ private struct TheaterPanelFeature: View {
       VStack(spacing: 6) {
         Image(systemName: symbol).font(.system(size: 20))
           .frame(width: 28, height: 26)
-          .contentTransition(.symbolEffect(.replace))
+          .piliContentTransition(.symbolEffect(.replace))
         Text(title).font(.system(size: 11.5)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
       }
       .foregroundStyle(on ? Color.accentColor : .white)

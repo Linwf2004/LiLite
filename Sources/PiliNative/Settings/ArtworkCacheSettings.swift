@@ -27,7 +27,7 @@ struct ArtworkCacheSettings: View {
           VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
               Text(size(usage)).font(.title2.weight(.semibold)).monospacedDigit()
-                .contentTransition(.numericText())
+                .piliContentTransition(.numericText())
               Text("/ " + size(limit)).font(.subheadline).foregroundStyle(.secondary)
               Spacer()
             }
@@ -35,7 +35,7 @@ struct ArtworkCacheSettings: View {
               .tint(Double(usage) / Double(max(1, limit)) > 0.9 ? .orange : .accentColor)
           }
           .padding(.vertical, 6)
-          .animation(.snappy, value: usage)
+          .animation(.piliSnappy, value: usage)
         }
         LabeledContent("磁盘缓存", value: size(usage)).settingAnchor("ArtworkCacheSettings/磁盘缓存")
         LabeledContent("内存缓存", value: size(memory)).settingAnchor("ArtworkCacheSettings/内存缓存")

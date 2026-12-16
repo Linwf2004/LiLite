@@ -196,7 +196,7 @@ private struct ChipGlyph: View {
   var body: some View {
     let glyph = Image(systemName: "dot.radiowaves.forward").font(.system(size: 17, weight: .bold))
     if #available(iOS 26.0, *) {
-      glyph.symbolEffect(.drawOn, isActive: !shown)
+      glyph.piliSymbolEffect(.drawOn, isActive: !shown)
     } else {
       glyph.opacity(shown ? 1 : 0).scaleEffect(shown ? 1 : 0.4)
     }
@@ -224,7 +224,7 @@ struct PlayerToolGlyph: View {
       .frame(width: 44, height: 44)
       .contentShape(Rectangle())
       .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
-      .contentTransition(.symbolEffect(.replace))
+      .piliContentTransition(.symbolEffect(.replace))
   }
 }
 
@@ -257,7 +257,7 @@ struct PlayerWordGlyph: View {
       .padding(.horizontal, 10).frame(minWidth: 44, minHeight: 44)
       .contentShape(Rectangle())
       .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
-      .contentTransition(.numericText())
+      .piliContentTransition(.numericText())
   }
 }
 
@@ -562,7 +562,7 @@ struct PlayerSeekHUD: View {
         if let delta {
           Text((delta >= 0 ? "+" : "-") + Int(abs(delta).rounded()).formatted() + " s")
             .font(.system(size: 14, weight: .medium).monospacedDigit())
-            .contentTransition(.numericText())
+            .piliContentTransition(.numericText())
         }
       }
     }
@@ -590,7 +590,7 @@ struct PlayerLevelHUD: View {
         HStack(spacing: 7) {
           glyph.font(.system(size: 14, weight: .medium))
           Text("\(percent)").font(.system(size: 15, weight: .semibold).monospacedDigit())
-            .contentTransition(.numericText())
+            .piliContentTransition(.numericText())
         }
         PlayerDial(value: Double(percent) / 100).frame(width: 104, height: 12)
       }
@@ -701,9 +701,9 @@ struct PlayerEpisodeStrip: View {
                 .accessibilityAddTraits(card.current ? .isSelected : [])
             }
           }
-          .scrollTargetLayout()
+          .piliScrollTargetLayout()
         }
-        .scrollClipDisabled()
+        .piliScrollClipDisabled()
         // A lazy row has no height of its own; left open it took the whole page and lifted the
         // bar to the top.
         .frame(height: 128)
@@ -775,7 +775,7 @@ struct PlayerQualityPanel: View {
           ForEach(model.availableQualities, id: \.self) { q in card(q) }
         }
       }
-      .scrollClipDisabled()
+      .piliScrollClipDisabled()
     }
     .foregroundStyle(.white)
     .environment(\.colorScheme, .dark)

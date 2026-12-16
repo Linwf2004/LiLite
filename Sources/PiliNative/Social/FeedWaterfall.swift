@@ -39,6 +39,7 @@ private struct FeedWaterfallWindow<Item: Identifiable, Row: View>: View {
   let measure: (Item.ID, CGSize) -> Void
   @Environment(\.layoutDirection) private var direction
   @State private var region = 0
+  @State private var originY: CGFloat?
   private let step: CGFloat = 128
   var body: some View {
     let margin = max(350, viewport)
@@ -57,7 +58,7 @@ private struct FeedWaterfallWindow<Item: Identifiable, Row: View>: View {
               .padding(.horizontal, 6)
               .frame(width: plan.width, alignment: .leading)
               .fixedSize(horizontal: false, vertical: true)
-              .onGeometryChange(for: CGSize.self) {
+              .piliOnGeometryChange(for: CGSize.self) {
                 $0.size
               } action: { size in
                 measure(cell.id, size)
@@ -68,11 +69,14 @@ private struct FeedWaterfallWindow<Item: Identifiable, Row: View>: View {
           }
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       }
-      .onGeometryChange(for: Int.self) { proxy in
-        let y = -proxy.frame(in: .scrollView(axis: .vertical)).minY
-        return y.isFinite ? Int(floor(max(0, y) / step)) : 0
-      } action: {
-        region = $0
+      .piliOnGeometryChange(for: CGFloat.self) { proxy in
+        // iOS 15 has no scrollView coordinate space; the global frame's
+        // minY moves up by exactly the scroll offset.
+        proxy.frame(in: .global).minY
+      } action: { minY in
+        if originY == nil { originY = minY }
+        let y = (originY ?? minY) - minY
+        region = y.isFinite ? Int(floor(max(0, y) / step)) : 0
       }
   }
 }

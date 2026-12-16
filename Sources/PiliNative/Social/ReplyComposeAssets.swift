@@ -48,7 +48,7 @@ struct ReplyComposePhotos: View {
     }
     .frame(height: pictures.isEmpty && !importing ? 0 : 91)
     .clipped()
-    .photosPicker(
+    .piliPhotosPicker(
       isPresented: $picking, selection: $picks, maxSelectionCount: max(1, 9 - pictures.count),
       selectionBehavior: .ordered, matching: .images
     )
@@ -114,7 +114,7 @@ struct ReplyComposePhotos: View {
     .buttonStyle(.plain)
     .overlay(alignment: .topTrailing) {
       Button {
-        withAnimation(.snappy) { pictures.removeAll { $0.id == p.id } }
+        withAnimation(.piliSnappy) { pictures.removeAll { $0.id == p.id } }
       } label: {
         Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
           .frame(width: 20, height: 20).background(.black.opacity(0.55), in: Circle())

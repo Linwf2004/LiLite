@@ -129,7 +129,7 @@ struct DanmakuSwitchGlyph: View {
         .font(.system(size: on ? 8.5 : 7.5, weight: .heavy))
         .foregroundStyle(on ? Color.accentColor : Color.secondary)
         .offset(x: 2, y: 2.5)
-        .contentTransition(.symbolEffect(.replace))
+        .piliContentTransition(.symbolEffect(.replace))
     }
     .frame(width: 22, height: 19)
     .accessibilityHidden(true)

@@ -102,7 +102,7 @@ struct PlayerGlyph: View {
       .frame(width: 40, height: 40)
       .contentShape(Rectangle())
       .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
-      .contentTransition(.symbolEffect(.replace))
+      .piliContentTransition(.symbolEffect(.replace))
   }
 }
 
@@ -117,7 +117,7 @@ struct PlayerTextGlyph: View {
       .padding(.horizontal, 8).frame(minWidth: 40, minHeight: 40)
       .contentShape(Rectangle())
       .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
-      .contentTransition(.numericText())
+      .piliContentTransition(.numericText())
   }
 }
 
@@ -139,7 +139,7 @@ struct PlayerEdgeButton: View {
     Button(action: action) {
       Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
         .frame(width: 44, height: 44)
-        .contentTransition(.symbolEffect(.replace))
+        .piliContentTransition(.symbolEffect(.replace))
     }
     .buttonStyle(PlayerPressStyle())
     .piliGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous), interactive: true,
@@ -175,7 +175,7 @@ struct PlayerSpeedMenu: View {
         PlayerTextGlyph(text: current.formatted(.number.precision(.fractionLength(1...2))) + "X")
       }
     }
-    .menuOrder(.fixed)
+    .piliMenuOrder(.fixed)
     .accessibilityLabel("倍速").accessibilityValue(current.formatted() + "倍")
     .onAppear { current = Double(model.rate) }
     .onReceive(model.engine.statePublisher) { _ in current = Double(model.rate) }
@@ -199,7 +199,7 @@ struct PlayerQualityMenu: View {
       } label: {
         PlayerTextGlyph(text: model.switching ? "切换中" : short(model.quality))
       }
-      .menuOrder(.fixed)
+      .piliMenuOrder(.fixed)
       .accessibilityLabel("画质").accessibilityValue(StreamQuality.name(model.quality))
     }
   }

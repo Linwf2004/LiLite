@@ -97,11 +97,18 @@ struct FullscreenSwipe: ViewModifier {
     invalidate(scene)
     let current = UIInterfaceOrientationMask(rawValue: 1 << scene.interfaceOrientation.rawValue)
     guard mask.intersection(current).isEmpty else { return false }
-    scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { [weak self] _ in
-      guard let self, self.held, self.last == mask else { return }
-      TheaterOrientation.byScene[ObjectIdentifier(scene)] = nil
-      self.invalidate(scene)
-      denied()
+    if #available(iOS 16, *) {
+      scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { [weak self] _ in
+        guard let self, self.held, self.last == mask else { return }
+        TheaterOrientation.byScene[ObjectIdentifier(scene)] = nil
+        self.invalidate(scene)
+        denied()
+      }
+    } else {
+      // iOS 15: the mask is already published via TheaterOrientation;
+      // ask UIKit to re-evaluate rotation. No failure callback exists,
+      // so denied() cannot be reported on this path.
+      UIViewController.attemptRotationToDeviceOrientation()
     }
     return true
   }
@@ -109,7 +116,11 @@ struct FullscreenSwipe: ViewModifier {
     for window in scene.windows where window.isKeyWindow {
       var top = window.rootViewController
       while let next = top?.presentedViewController { top = next }
-      top?.setNeedsUpdateOfSupportedInterfaceOrientations()
+      if #available(iOS 16, *) {
+        top?.setNeedsUpdateOfSupportedInterfaceOrientations()
+      } else {
+        UIViewController.attemptRotationToDeviceOrientation()
+      }
     }
   }
   private func unlock() {
@@ -238,9 +249,17 @@ struct PortraitLock: UIViewControllerRepresentable {
       if TheaterOrientation.byScene[ObjectIdentifier(s)] != nil { return }
       scene = s
       TheaterOrientation.byScene[ObjectIdentifier(s)] = .init(token: token, mask: .portrait)
-      top(w.rootViewController)?.setNeedsUpdateOfSupportedInterfaceOrientations()
-      if s.interfaceOrientation != .portrait {
-        s.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+      if #available(iOS 16, *) {
+        if #available(iOS 16, *) {
+          top(w.rootViewController)?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        } else {
+          UIViewController.attemptRotationToDeviceOrientation()
+        }
+        if s.interfaceOrientation != .portrait {
+          s.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+        }
+      } else {
+        UIViewController.attemptRotationToDeviceOrientation()
       }
     }
     func release() {

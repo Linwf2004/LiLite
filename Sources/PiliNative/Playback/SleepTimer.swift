@@ -198,7 +198,7 @@ struct SleepTimerButton: View {
     } label: {
       Label("定时停止", systemImage: "moon.zzz")
     }.piliSheet(isPresented: $open) {
-      PiliNavigationStack { SleepTimerForm(live: live) }.presentationDetents([.medium, .large])
+      PiliNavigationStack { SleepTimerForm(live: live) }.piliPresentationDetents([.medium, .large])
     }
   }
 }
@@ -271,11 +271,11 @@ struct SleepTimerForm: View {
     }
     .navigationTitle("定时关闭").navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) { countdown }
-      if panelClose == nil { ToolbarItem(placement: .topBarLeading) { Button("关闭") { dismiss() } } }
+      ToolbarItem(placement: .navigationBarTrailing) { countdown }
+      if panelClose == nil { ToolbarItem(placement: .navigationBarLeading) { Button("关闭") { dismiss() } } }
     }
     .sheet(isPresented: $custom) {
-      NavigationStack {
+      PiliNavigationStack {
         HStack(spacing: 0) {
           Picker("时", selection: $hour) { ForEach(0..<25, id: \.self) { Text(String(format: "%02d", $0)).tag($0) } }
             .pickerStyle(.wheel)
@@ -293,7 +293,7 @@ struct SleepTimerForm: View {
           }
         }
       }
-      .presentationDetents([.height(300)])
+      .piliPresentationDetents([.height(300)])
     }
   }
   @ViewBuilder private var countdown: some View {

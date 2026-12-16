@@ -90,6 +90,7 @@ private struct ReplySelectedText: UIViewRepresentable {
   final class Coordinator: NSObject, UITextViewDelegate {
     var parent: ReplySelectedText
     init(_ parent: ReplySelectedText) { self.parent = parent }
+    @available(iOS 16, *)
     func textView(
       _ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]
     ) -> UIMenu? {

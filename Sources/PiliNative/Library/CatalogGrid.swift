@@ -23,7 +23,7 @@ struct CatalogGrid<Content: View>: View {
         count: max(1, count)), alignment: .leading, spacing: rowSpacing
     ) { content() }
     .frame(maxWidth: .infinity)
-    .onGeometryChange(for: Int.self) { proxy in
+    .piliOnGeometryChange(for: Int.self) { proxy in
       let width = Double(proxy.size.width)
       return InterfacePresentation.columns(width:width,gap:gap,desired:limit,accessible:large)
     } action: {

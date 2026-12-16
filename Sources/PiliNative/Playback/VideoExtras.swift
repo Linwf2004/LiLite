@@ -79,7 +79,7 @@ struct ArchiveTagRow: View {
             }
           }.padding(.horizontal, OfficialIntro.d(12))
         }
-        .scrollClipDisabled().padding(.horizontal, -OfficialIntro.d(12))
+        .piliScrollClipDisabled().padding(.horizontal, -OfficialIntro.d(12))
       }
     }
     .task(id: "\(bvid):\(cid):\(accounts.state.active ?? "")") {

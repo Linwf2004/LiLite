@@ -17,17 +17,29 @@ struct PiliNavigationStack<Content: View>: View {
   @AppStorage(CardZoomStyle.key) private var zoomStyle = CardZoomStyle.system.rawValue
   @State private var tabBarHidden = false
   init(@ViewBuilder content: () -> Content) { self.content = content() }
+  @ViewBuilder private var stack: some View {
+    if #available(iOS 16, *) {
+      SwiftUI.NavigationStack { root }
+    } else {
+      // iOS 15: classic stack navigation. Programmatic destinations ride
+      // hidden NavigationLinks (see piliNavigationDestination).
+      NavigationView { root }
+        .navigationViewStyle(.stack)
+    }
+  }
+  private var root: some View {
+    content
+      .piliNavigationDestination(item: incoming ?? .constant(nil)) { request in
+        LinkDestination(item: request.link)
+      }
+      .background(MotionProbe().frame(width: 0, height: 0))
+      .background(NavigationTabBarProbe { hidden in
+        if tabBarHidden != hidden { tabBarHidden = hidden }
+      }.frame(width: 0, height: 0))
+  }
   var body: some View {
-    SwiftUI.NavigationStack {
-      content
-        .navigationDestination(item: incoming ?? .constant(nil)) { request in
-          LinkDestination(item: request.link)
-        }
-        .background(MotionProbe().frame(width: 0, height: 0))
-        .background(NavigationTabBarProbe { hidden in
-          if tabBarHidden != hidden { tabBarHidden = hidden }
-        }.frame(width: 0, height: 0))
-    }.toolbar(tabBarHidden || incoming?.wrappedValue != nil ? .hidden : .visible, for: .tabBar)
+    stack
+      .piliToolbarVisibility(tabBarHidden || incoming?.wrappedValue != nil ? .hidden : .visible, for: .tabBar)
       .environment(\.cardZoomStyle, CardZoomStyle(rawValue: zoomStyle) ?? .system)
       .piliTabBarBackground()
       // One set of card-menu sheets and dialogs for every page of this stack.

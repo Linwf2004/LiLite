@@ -8,7 +8,7 @@ kit = Path(__file__).resolve().parent
 mode = sys.argv[1] if len(sys.argv) == 2 else 'ios'
 if mode not in ('ios', 'iossim'): raise SystemExit('usage: build-mpv.py [ios|iossim]')
 sdkname = 'iphonesimulator' if mode == 'iossim' else 'iphoneos'
-triple = 'arm64-apple-ios17.0-simulator' if mode == 'iossim' else 'arm64-apple-ios17.0'
+triple = 'arm64-apple-ios15.0-simulator' if mode == 'iossim' else 'arm64-apple-ios15.0'
 base = Path(os.environ.get('PILI_MPV_CACHE', Path.home()/'.cache/piliplus-native/tools/mpv'))
 base.mkdir(parents=True, exist_ok=True)
 
@@ -67,7 +67,7 @@ with (base/(mode+'.lock')).open('a+b') as lock:
     floats = source('fast_float','8.0.2','https://codeload.github.com/fastfloat/fast_float/tar.gz/refs/tags/v8.0.2','e14a33089712b681d74d94e2a11362643bd7d769ae8f7e7caefe955f57f7eacd')
     vulkan = source('vulkan-headers','1.4.321','https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/refs/tags/v1.4.321','7c1874f9186d9e7d5245e279cdccaa77a66ed8f52871b428630aeb771dc7623c')
     args = ['-target',triple,'-isysroot',str(sdk),'-I'+str(floats/'include'),'-I'+str(vulkan/'include')]
-    ld = args[:] if ismac else args+['--ld-path='+os.environ.get('PILI_IOS_LINKER',str(Path.home()/'.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld')),'-Wl,-platform_version,ios,17.0,'+json.loads((sdk/'SDKSettings.json').read_text())['Version']]
+    ld = args[:] if ismac else args+['--ld-path='+os.environ.get('PILI_IOS_LINKER',str(Path.home()/'.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld')),'-Wl,-platform_version,ios,15.0,'+json.loads((sdk/'SDKSettings.json').read_text())['Version']]
     pc = [str(p/'lib/pkgconfig') for p in (prefix, ff, ass)]
     os.environ['PKG_CONFIG_LIBDIR'] = os.pathsep.join(pc)
     os.environ['PKG_CONFIG_PATH'] = os.pathsep.join(pc)

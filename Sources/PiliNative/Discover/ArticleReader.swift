@@ -411,7 +411,7 @@ struct ArticleReader: View {
     HStack(spacing: 5) {
       Image(systemName: icon).font(.system(size: 17, weight: .medium))
         .foregroundStyle(icon.hasSuffix(".fill") ? Color.accentColor : Color.secondary)
-        .contentTransition(.symbolEffect(.replace))
+        .piliContentTransition(.symbolEffect(.replace))
       Text(count.map { $0 > 0 ? $0.formatted(.number.notation(.compactName)) : label } ?? label)
         .font(.footnote).monospacedDigit()
     }

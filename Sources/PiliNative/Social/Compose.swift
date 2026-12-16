@@ -216,7 +216,7 @@ private struct OwnedDynamicComposer: View {
                 }
                 .padding(.horizontal, 16)
               }
-              .scrollClipDisabled().padding(.horizontal, -16)
+              .piliScrollClipDisabled().padding(.horizontal, -16)
             } else if origin.oid != nil && origin.kind != nil {
               Toggle(isOn: Binding(get: { record.alsoComment ?? false }, set: { record.alsoComment = $0 })) {
                 Text("同时评论")
@@ -238,7 +238,7 @@ private struct OwnedDynamicComposer: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
       }
-      .scrollDismissesKeyboard(.interactively)
+      .piliScrollDismissesKeyboard(.interactively)
       .disabled(busy || importing || sent)
         .navigationTitle(scope.key == "new" ? "发布动态" : "转发动态")
         .navigationBarTitleDisplayMode(.inline)
@@ -256,19 +256,19 @@ private struct OwnedDynamicComposer: View {
             }
           }
           if ready && snapshot.hasContent {
-            ToolbarItem(placement: .bottomBar) {
+            ToolbarItem(placement: .piliBottomBar) {
               Button("丢弃草稿", role: .destructive) { confirmClear = true }
             }
           }
         }
-        .navigationDestination(isPresented: $choosingTopic) {
+        .piliNavigationDestination(isPresented: $choosingTopic) {
           TopicChooser { topic in
             if accounts.state.active == scope.owner {
               record.topic = .init(id: topic.id, name: topic.name)
             }
           }
         }
-        .navigationDestination(isPresented: $reserving) {
+        .piliNavigationDestination(isPresented: $reserving) {
           ReservationEditor(uid: scope.owner, original: record.reserve?.reservation) { v in
             if accounts.state.active == scope.owner {
               record.reserve = .init(id: v.id, title: v.title, start: v.start, subtype: v.subtype)

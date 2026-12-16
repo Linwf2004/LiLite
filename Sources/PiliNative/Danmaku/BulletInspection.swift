@@ -111,7 +111,7 @@ struct BulletReportSheet: View {
           }
         } header: { Text("请选择举报理由") }
         if reason == 11 {
-          Section { TextField("请输入举报说明", text: $bodyText, axis: .vertical).lineLimit(2...5) }
+          Section { PiliAxisTextField("请输入举报说明", text: $bodyText).piliLineLimit(2...5) }
         }
         if sender?.isEmpty == false {
           Section {
@@ -133,7 +133,7 @@ struct BulletReportSheet: View {
         ToolbarItem(placement: .confirmationAction) { submit }
       }
     }
-    .presentationDetents([.medium, .large])
+    .piliPresentationDetents([.medium, .large])
   }
   private var submit: some View {
         Button("提交") {

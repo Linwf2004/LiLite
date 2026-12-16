@@ -49,14 +49,14 @@ struct SettingsAccountActions: View {
         Section {
           ForEach(accounts.state.accounts) { a in
             Button {
-              withAnimation(.snappy(duration: 0.2)) {
+              withAnimation(.piliSnappy(duration: 0.2)) {
                 if selection.contains(a.id) { selection.remove(a.id) } else { selection.insert(a.id) }
               }
             } label: {
               HStack(spacing: 12) {
                 Image(systemName: selection.contains(a.id) ? "checkmark.circle.fill" : "circle")
                   .font(.title3).foregroundStyle(selection.contains(a.id) ? Color.red : Color.secondary)
-                  .contentTransition(.symbolEffect(.replace))
+                  .piliContentTransition(.symbolEffect(.replace))
                 Text(a.label).foregroundStyle(.primary)
                 Text("UID " + a.id).font(.caption).foregroundStyle(.secondary).monospacedDigit()
                 Spacer()
@@ -106,7 +106,7 @@ struct SettingsAccountActions: View {
       if current { checkmark }
     }
     .contentShape(Rectangle())
-    .animation(.snappy(duration: 0.2), value: current)
+    .animation(.piliSnappy(duration: 0.2), value: current)
   }
   @MainActor private func apply(_ entries: [Identity], revoke: Bool) async {
     guard let finished = try? SleepExitFence.shared.enter() else { return }; defer { finished() }

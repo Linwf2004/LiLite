@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-// The deployment target is iOS 17. Each wrapper here calls the newer system API where it exists
+// The deployment target is iOS 15 (see IOS15Compat.swift for the iOS 16/17
+// backports). Each wrapper here calls the newer system API where it exists
 // (so iOS 18 and iOS 26 keep exactly the behaviour they had) and falls back on older systems.
 
 extension View {
@@ -32,7 +33,7 @@ extension View {
   /// whose real list UIKit cannot find (the home channels sit in a horizontal pager) it came
   /// back transparent over the feed after leaving a video (#3). The iOS 26 glass bar is unchanged.
   @ViewBuilder func piliTabBarBackground() -> some View {
-    if #available(iOS 26, *) { self } else { toolbarBackground(.visible, for: .tabBar) }
+    if #available(iOS 26, *) { self } else { piliToolbarBackground(.visible, for: .tabBar) }
   }
   /// A navigation stack that lets its host's background show through (iOS 18); before, the
   /// stack keeps the system background.

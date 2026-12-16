@@ -69,11 +69,17 @@ struct MobileFeed: Decodable {
   /// The original's `NumUtils.parseNum`: the first number in the text with an optional 千/万/亿
   /// unit, or 0 when there is none.
   static func leadingCount(_ text: String) -> Int {
-    guard let m = text.firstMatch(of: #/([\d.]+)([千万亿])?/#), let value = Double(m.1),
-      value.isFinite
+    // NSRegularExpression instead of a Swift Regex literal (iOS 16+).
+    guard let regex = try? NSRegularExpression(pattern: #"([\d.]+)([千万亿])?"#),
+      let m = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+      let numberRange = Range(m.range(at: 1), in: text),
+      let value = Double(text[numberRange]), value.isFinite
     else { return 0 }
     let unit: Double
-    switch m.2.map(String.init) ?? "" {
+    switch m.range(at: 2).location == NSNotFound
+      ? ""
+      : Range(m.range(at: 2), in: text).map { String(text[$0]) } ?? ""
+    {
     case "千": unit = 1000
     case "万": unit = 10000
     case "亿": unit = 100_000_000

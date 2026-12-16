@@ -40,7 +40,7 @@ struct IMMessageReport: View {
           }
         }
         Section(reason == 0 ? "问题说明" : "补充说明（选填）") {
-          TextField("描述这条消息的问题", text: $note, axis: .vertical).lineLimit(2...6)
+          PiliAxisTextField("描述这条消息的问题", text: $note).piliLineLimit(2...6)
         }
         Section {
           Button {

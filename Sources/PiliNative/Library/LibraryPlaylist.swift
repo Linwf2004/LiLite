@@ -219,7 +219,7 @@ private struct CloudQueuePanel: View {
                   subtitle: slot.item.queueSubtitle, dimmed: slot.item.queueTarget == nil, thumbWidth: 120) {
                   if list.current?.item.id == slot.item.id {
                     Image(systemName: "waveform").foregroundStyle(.tint)
-                      .symbolEffect(.variableColor.iterative, options: .repeating)
+                      .piliSymbolEffect(.variableColor.iterative, options: .repeating)
                       .accessibilityLabel("正在播放")
                   }
                 }
@@ -255,7 +255,7 @@ private struct CloudQueuePanel: View {
       if let cover {
         PiliNavigationStack { NativeGallery([cover]).toolbar { Button("完成") { self.cover = nil } } }
       }
-    }.presentationDetents([.medium, .large])
+    }.piliPresentationDetents([.medium, .large])
   }
 }
 

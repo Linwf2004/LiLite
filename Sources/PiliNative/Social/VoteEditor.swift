@@ -44,7 +44,7 @@ struct NewVote: View {
           Spacer().frame(height: 36)
           inputRow("投票标题") { TextField("请填写标题", text: limited($title, 32)) }
           Divider()
-          inputRow("投票说明") { TextField("投票说明", text: limited($intro, 100), axis: .vertical).lineLimit(1...4) }
+          inputRow("投票说明") { PiliAxisTextField("投票说明", text: limited($intro, 100)).piliLineLimit(1...4) }
           Divider()
           Spacer().frame(height: 36)
           ForEach(Array($options.enumerated()), id: \.element.id) { index, $option in
@@ -118,7 +118,7 @@ struct NewVote: View {
       }
       .padding(.horizontal, 16).padding(.bottom, 40)
     }
-    .scrollDismissesKeyboard(.interactively)
+    .piliScrollDismissesKeyboard(.interactively)
     .navigationTitle(existing == nil ? "发起投票" : "编辑投票").navigationBarTitleDisplayMode(.inline)
     .disabled(busy).interactiveDismissDisabled(busy)
       .task(id: retry) { await prepare() }

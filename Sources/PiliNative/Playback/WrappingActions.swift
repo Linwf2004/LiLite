@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Keep every action reachable when a panel narrows or text grows, without a second scroll axis.
-struct WrappingActions: Layout {
+@available(iOS 16, *)
+struct WrappingActionsLayout: Layout {
   var spacing: CGFloat = 12
   var rowSpacing: CGFloat = 8
   var trailing = false
@@ -50,6 +51,117 @@ struct WrappingActions: Layout {
       let frame = result.frames[index]
       let offset = trailing ? max(0, bounds.width - result.rowEnds[index]) : 0
       view.place(at: .init(x: bounds.minX + frame.minX + offset, y: bounds.minY + frame.minY), anchor: .topLeading, proposal: .init(frame.size))
+    }
+  }
+}
+
+/// Flow layout for action rows. iOS 16+ uses the `Layout` implementation
+/// above; iOS 15 measures children with preferences and offsets them into
+/// rows (same spacing/rowSpacing/trailing semantics, one extra layout pass).
+struct WrappingActions<Content: View>: View {
+  var spacing: CGFloat = 12
+  var rowSpacing: CGFloat = 8
+  var trailing = false
+  @ViewBuilder let content: () -> Content
+  var body: some View {
+    if #available(iOS 16, *) {
+      WrappingActionsLayout(spacing: spacing, rowSpacing: rowSpacing, trailing: trailing) {
+        content()
+      }
+    } else {
+      WrappingActionsFallback(spacing: spacing, rowSpacing: rowSpacing, trailing: trailing) {
+        content()
+      }
+    }
+  }
+}
+
+private struct WrappingSizesKey: PreferenceKey {
+  static var defaultValue: [Int: CGSize] { [:] }
+  static func reduce(value: inout [Int: CGSize], nextValue: () -> [Int: CGSize]) {
+    value.merge(nextValue()) { _, new in new }
+  }
+}
+private struct WrappingWidthKey: PreferenceKey {
+  static var defaultValue: CGFloat { 0 }
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+    value = max(value, nextValue())
+  }
+}
+
+private struct WrappingActionsFallback<Content: View>: View {
+  var spacing: CGFloat
+  var rowSpacing: CGFloat
+  var trailing: Bool
+  @ViewBuilder let content: () -> Content
+  @State private var sizes: [Int: CGSize] = [:]
+  @State private var width: CGFloat = 0
+
+  private func plan(count: Int) -> (frames: [CGRect], height: CGFloat) {
+    let available = max(1, width)
+    var frames: [CGRect] = []
+    var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0
+    for index in 0..<count {
+      let size = sizes[index] ?? .zero
+      let w = min(available, max(0, size.width))
+      if x > 0, x + w > available { x = 0; y += row + rowSpacing; row = 0 }
+      frames.append(CGRect(x: x, y: y, width: w, height: max(0, size.height)))
+      x += w + spacing
+      row = max(row, size.height)
+    }
+    if trailing {
+      // Shift each row so its last item ends at the trailing edge.
+      var start = 0
+      while start < frames.count {
+        var end = start
+        while end + 1 < frames.count, frames[end + 1].minY == frames[start].minY { end += 1 }
+        let shift = max(0, available - frames[end].maxX)
+        for i in start...end { frames[i].origin.x += shift }
+        start = end + 1
+      }
+    }
+    return (frames, y + row)
+  }
+
+  var body: some View {
+    _VariadicView.Tree(WrappingRoot(spacing: spacing, rowSpacing: rowSpacing, trailing: trailing,
+                                    sizes: $sizes, width: $width, plan: plan)) {
+      content()
+    }
+    .frame(maxWidth: .infinity, alignment: .topLeading)
+    .background(
+      GeometryReader { proxy in
+        Color.clear.preference(key: WrappingWidthKey.self, value: proxy.size.width)
+      }
+    )
+    .onPreferenceChange(WrappingWidthKey.self) { if $0 > 0 { width = $0 } }
+    .onPreferenceChange(WrappingSizesKey.self) { sizes = $0 }
+  }
+
+  private struct WrappingRoot: _VariadicView.MultiViewRoot {
+    var spacing: CGFloat
+    var rowSpacing: CGFloat
+    var trailing: Bool
+    @Binding var sizes: [Int: CGSize]
+    @Binding var width: CGFloat
+    var plan: (Int) -> (frames: [CGRect], height: CGFloat)
+    @ViewBuilder
+    func body(children: _VariadicView.Children) -> some View {
+      let result = plan(children.count)
+      ZStack(alignment: .topLeading) {
+        ForEach(Array(children.enumerated()), id: \.element.id) { index, child in
+          child
+            .background(
+              GeometryReader { proxy in
+                Color.clear.preference(key: WrappingSizesKey.self, value: [index: proxy.size])
+              }
+            )
+            .offset(
+              x: index < result.frames.count ? result.frames[index].minX : 0,
+              y: index < result.frames.count ? result.frames[index].minY : 0)
+        }
+      }
+      .frame(height: result.height, alignment: .topLeading)
     }
   }
 }

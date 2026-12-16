@@ -67,7 +67,7 @@ struct ListenMetadata: View {
       {
         Text(desc).font(.subheadline).foregroundStyle(.secondary).lineLimit(expanded ? nil : 3)
           .textSelection(.enabled)
-          .onTapGesture { withAnimation(.snappy) { expanded.toggle() } }
+          .onTapGesture { withAnimation(.piliSnappy) { expanded.toggle() } }
       }
       extras
       if let issue { Text(issue).font(.caption).foregroundStyle(.secondary) }
@@ -199,7 +199,7 @@ struct ListenMetadata: View {
         }
       }
     }
-    .scrollClipDisabled().buttonStyle(.plain)
+    .piliScrollClipDisabled().buttonStyle(.plain)
   }
   private func capsule(_ text: String, _ symbol: String) -> some View {
     Label(text, systemImage: symbol).font(.footnote.weight(.medium)).lineLimit(1)

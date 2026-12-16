@@ -45,7 +45,7 @@ struct SeasonEpisodeSelection: View {
               if resolving == e.id {
                 ProgressView()
               } else if e.id == current {
-                Image(systemName: "waveform").symbolEffect(.variableColor.iterative).foregroundStyle(.tint)
+                Image(systemName: "waveform").piliSymbolEffect(.variableColor.iterative).foregroundStyle(.tint)
                   .accessibilityLabel("正在播放")
               }
             }

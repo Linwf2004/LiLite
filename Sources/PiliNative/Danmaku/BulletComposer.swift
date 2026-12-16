@@ -74,7 +74,7 @@ struct BulletComposer: View {
       BulletStylePanel(gradient: vip ? $gradient : nil)
       Spacer(minLength: 0)
     }
-    .presentationDetents([.height(420), .large]).presentationDragIndicator(.visible)
+    .piliPresentationDetents([.height(420), .large]).piliPresentationDragIndicator(.visible)
     .interactiveDismissDisabled(busy).task(id:"\(uid):\(cid):\(statusRetry)"){
       statusReady=false
       guard time.isFinite,time>=0,time<=31_536_000 else{return}

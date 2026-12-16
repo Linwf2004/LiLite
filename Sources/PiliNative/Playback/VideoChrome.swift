@@ -7,7 +7,7 @@ struct VideoPageAppearance: ViewModifier {
   func body(content: Content) -> some View {
     content.background { if dark { Color.black.ignoresSafeArea() } }
       .environment(\.colorScheme, dark ? .dark : inherited)
-      .toolbarColorScheme(dark ? .dark : nil, for: .navigationBar)
+      .piliToolbarColorScheme(dark ? .dark : nil, for: .navigationBar)
   }
 }
 @MainActor enum BatteryLease {

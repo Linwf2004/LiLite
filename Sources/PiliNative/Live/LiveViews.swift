@@ -38,7 +38,7 @@ struct LiveDirectory: View {
             }
             .padding(.leading, 14).padding(.trailing, 5).frame(height: 42)
             .piliGlass(in: Capsule())
-            .animation(.snappy(duration: 0.2), value: Int64(room) ?? 0 > 0)
+            .animation(.piliSnappy(duration: 0.2), value: Int64(room) ?? 0 > 0)
             NavigationLink { DeferredPage { LiveSearchView() } } label: {
               Image(systemName: "magnifyingglass").font(.body.weight(.medium))
                 .frame(width: 42, height: 42).contentShape(Circle())
@@ -97,7 +97,7 @@ struct LiveDirectory: View {
               }
             }
           }.buttonStyle(.plain).padding(.horizontal, 16)
-        }.scrollIndicators(.hidden).scrollClipDisabled().padding(.bottom, 4)
+        }.piliScrollIndicators(.hidden).piliScrollClipDisabled().padding(.bottom, 4)
       }
       PageList(empty: "暂无直播", grid: true) { p in
         let page = Int(p ?? "1") ?? 1
@@ -216,7 +216,7 @@ struct LivePlayer: View {
   /// Whether the fullscreen player shows its controls (the room's row follows them).
   /// Whether the player shows its controls. A class read only by `LiveChromeFade`: the controls
   /// come and go every few seconds and must not re-render the whole room (chat list included).
-  @State private var chrome = PlayerChromeVisibility()
+  @StateObject private var chrome = PlayerChromeVisibility()
   @Environment(\.dismiss) private var dismiss
   @State private var panelToken = UUID()
   @State private var showFacts = false
@@ -678,7 +678,7 @@ struct LivePlayer: View {
       theater.frame(width: picture.width, height: picture.height).clipped().background(.black)
         // No bar over the room: back and the title sit on the picture, as in the official room.
         // Set here, not on the page, so the panels' own stacks keep their bars.
-        .toolbar(.hidden, for: .navigationBar)
+        .piliToolbarVisibility(.hidden, for: .navigationBar)
       if enlarged {
         // Fullscreen: the picture takes the whole screen; the room's row lies over its top on a
         // shade and comes and goes with the player's controls.
@@ -745,8 +745,8 @@ struct LivePlayer: View {
       panelLayer(w: w, h: h + bottomInset, picture: CGSize(width: picture.width + (wide ? gap : 0), height: picture.height + (wide ? 0 : gap)),
         wide: wide, portraitStream: portraitStream)
     }
-    .animation(.snappy(duration: 0.3), value: roomPanel)
-    .animation(.snappy(duration: 0.25), value: keyboardChat)
+    .animation(.piliSnappy(duration: 0.3), value: roomPanel)
+    .animation(.piliSnappy(duration: 0.25), value: keyboardChat)
     .frame(width: w, height: h)
     .onPreferenceChange(PlayerControlsVisibleKey.self) { [chrome] shown in
       if chrome.shown != shown { chrome.shown = shown }
@@ -775,10 +775,10 @@ struct LivePlayer: View {
         LeadingEdgeNavigation(fullWidth: !enlarged).frame(width: 0, height: 0)
         NavigationPopBlock(active: enlarged).frame(width: 0, height: 0)
       }
-      .toolbar(enlarged ? .hidden : .automatic, for: .tabBar)
+      .piliToolbarVisibility(enlarged ? .hidden : .automatic, for: .tabBar)
       // The bar sits on the room's dark backdrop.
-      .toolbarBackground(.hidden, for: .navigationBar)
-      .toolbarColorScheme(.dark, for: .navigationBar)
+      .piliToolbarBackground(.hidden, for: .navigationBar)
+      .piliToolbarColorScheme(.dark, for: .navigationBar)
       .navigationTitle(roomTitle)
       .navigationBarTitleDisplayMode(.inline)
       .task(id: "\(identity?.room_id ?? 0):\(accounts.state.active ?? "")") {
@@ -921,7 +921,7 @@ struct LivePlayer: View {
 /// Shows the room's rows over the picture only while the player shows its controls. Its own view,
 /// so only it re-renders when they toggle.
 private struct LiveChromeFade: ViewModifier {
-  let chrome: PlayerChromeVisibility
+  @ObservedObject var chrome: PlayerChromeVisibility
   func body(content: Content) -> some View {
     let shown = chrome.shown
     content

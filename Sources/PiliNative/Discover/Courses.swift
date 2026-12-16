@@ -193,7 +193,7 @@ struct CourseDetail: View {
           Task { await toggle(c, previous: f, owner: owner) }
         } label: {
           HStack(spacing: 6) {
-            Image(systemName: f ? "star.fill" : "star").contentTransition(.symbolEffect(.replace))
+            Image(systemName: f ? "star.fill" : "star").piliContentTransition(.symbolEffect(.replace))
             Text(f ? "已收藏" : "收藏")
           }.frame(maxWidth: resume(c) == nil ? .infinity : nil)
         }
@@ -224,7 +224,7 @@ struct CourseDetail: View {
             }
           }
         }
-      }.scrollClipDisabled()
+      }.piliScrollClipDisabled()
     }
   }
   private func lessonSection(_ group: Course.LessonGroup, _ c: Course) -> some View {

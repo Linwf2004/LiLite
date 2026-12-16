@@ -17,6 +17,7 @@ extension EnvironmentValues {
     set { self[InterfaceScaled.self] = newValue }
   }
 }
+@available(iOS 16, *)
 private struct InterfaceLayout: Layout {
   let factor: CGFloat
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -50,13 +51,23 @@ struct NativeInterfaceScale: ViewModifier {
     let scaled = factor == 1 ? EdgeInsets() : EdgeInsets(
       top: insets.top / factor, leading: insets.leading / factor,
       bottom: insets.bottom / factor, trailing: insets.trailing / factor)
-    InterfaceLayout(factor: factor) {
-      content.environment(\.piliPixels, physical).environment(\.displayScale, physical * factor)
-        // Presented pages are never under the video detail's overlaid header.
-        .environment(\.panelTopInset, 0).environment(\.panelScroll, nil).environment(\.panelBottomInset, 0)
-        .environment(\.interfaceScaled, factor != 1)
-        .safeAreaPadding(scaled)
-        .scaleEffect(factor, anchor: .center)
+    Group {
+      if #available(iOS 16, *) {
+        InterfaceLayout(factor: factor) {
+          scaledContent(content, factor: factor, physical: physical, scaled: scaled)
+        }
+      } else {
+        // iOS 15 has no Layout protocol: propose the inversely scaled frame
+        // explicitly, then transform. Reflow is approximate compared with
+        // the iOS 16 layout (see docs/ios15.md).
+        GeometryReader { proxy in
+          scaledContent(content, factor: factor, physical: physical, scaled: scaled)
+            .frame(
+              width: factor == 1 ? proxy.size.width : proxy.size.width / factor,
+              height: factor == 1 ? proxy.size.height : proxy.size.height / factor)
+            .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+      }
     }
     .ignoresSafeArea(factor == 1 ? [] : .container)
     .background {
@@ -64,6 +75,19 @@ struct NativeInterfaceScale: ViewModifier {
         ScaledSafeArea { insets = $0 }.allowsHitTesting(false).accessibilityHidden(true)
       }
     }
+  }
+}
+
+extension NativeInterfaceScale {
+  fileprivate func scaledContent(
+    _ content: Content, factor: CGFloat, physical: CGFloat, scaled: EdgeInsets
+  ) -> some View {
+    content.environment(\.piliPixels, physical).environment(\.displayScale, physical * factor)
+      // Presented pages are never under the video detail's overlaid header.
+      .environment(\.panelTopInset, 0).environment(\.panelScroll, nil).environment(\.panelBottomInset, 0)
+      .environment(\.interfaceScaled, factor != 1)
+      .piliSafeAreaPadding(scaled)
+      .scaleEffect(factor, anchor: .center)
   }
 }
 

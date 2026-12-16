@@ -87,9 +87,9 @@ struct SearchView: View {
       .background(Color(uiColor: .systemBackground))
       .piliTabRoot(.search)
       .navigationTitle(term.isEmpty ? "搜索" : term)
-      .toolbar(.hidden, for: .navigationBar)
-      .navigationDestination(isPresented: $openLink) { OpenSharedLink() }
-      .navigationDestination(item: $destination) { LinkDestination(item: $0) }
+      .piliToolbarVisibility(.hidden, for: .navigationBar)
+      .piliNavigationDestination(isPresented: $openLink) { OpenSharedLink() }
+      .piliNavigationDestination(item: $destination) { LinkDestination(item: $0) }
       .alert("搜索", isPresented: Binding(get: { issue != nil }, set: { if !$0 { issue = nil } })) {
         Button("好") {}
       } message: {
@@ -298,7 +298,7 @@ struct SearchView: View {
     }
     .font(.subheadline).foregroundStyle(.primary).buttonStyle(.plain)
     .listStyle(.plain)
-    .scrollDismissesKeyboard(.immediately)
+    .piliScrollDismissesKeyboard(.immediately)
   }
   private func suggestionRow(_ text: String, symbol: String, tint: Color) -> some View {
     HStack(spacing: 12) {
@@ -352,7 +352,7 @@ struct SearchView: View {
       .padding(.horizontal, 16).padding(.vertical, 12)
       .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .scrollDismissesKeyboard(.immediately)
+    .piliScrollDismissesKeyboard(.immediately)
   }
   private func deleteWord(_ w: String) -> some View {
     Button("删除", role: .destructive) {
@@ -371,7 +371,7 @@ struct SearchView: View {
         }.id(owner + "\n" + term)
       }
     }
-    .scrollDismissesKeyboard(.immediately)
+    .piliScrollDismissesKeyboard(.immediately)
   }
   private var domainBar: some View {
     HStack(spacing: 4) {
@@ -382,7 +382,7 @@ struct SearchView: View {
               let current = domain == d
               Button {
                 TouchFeedback.light()
-                withAnimation(.snappy(duration: 0.25)) { domain = d }
+                withAnimation(.piliSnappy(duration: 0.25)) { domain = d }
               } label: {
                 HStack(spacing: 4) {
                   Text(d.rawValue)
@@ -402,7 +402,7 @@ struct SearchView: View {
             }
           }.padding(.horizontal, 16)
         }
-          .onChange(of: domain, initial: true) { _, d in withAnimation(.snappy) { proxy.scrollTo(d, anchor: .center) } }
+          .onChange(of: domain, initial: true) { _, d in withAnimation(.piliSnappy) { proxy.scrollTo(d, anchor: .center) } }
       }
       if [.mixed, .creator, .article].contains(domain) {
         Button {
@@ -532,6 +532,7 @@ struct SearchFieldBox: UIViewRepresentable {
       }
     }
   }
+  @available(iOS 16, *)
   func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextField, context: Context) -> CGSize? {
     CGSize(width: proposal.width ?? 200, height: 36)
   }

@@ -83,7 +83,7 @@ struct DetailView: View {
   @State private var listenHandoff: UUID?
   @State private var sponsorPanel = false
   /// Whether the intro is open, read by the intro itself (see IntroExpansion).
-  @State private var intro = IntroExpansion()
+  @StateObject private var intro = IntroExpansion()
   private var introExpanded: Bool { intro.open }
   @State private var composeBullet = false
   @State private var bulletSettings = false
@@ -413,7 +413,7 @@ struct DetailView: View {
           PiliNavigationStack {
             DanmakuStylePanel().toolbar { Button("完成") { bulletSettings = false } }
           }
-          .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+          .piliPresentationDetents([.medium, .large]).piliPresentationDragIndicator(.visible)
         }
         .piliSheet(isPresented: $danmakuList) {
           if let currentCID = cid {
@@ -527,7 +527,7 @@ struct DetailView: View {
       Button {
         guard accounts.state.active != nil, cid != nil else { return }
         bulletAt = model.seconds
-        withAnimation(.snappy(duration: 0.25)) { composeBullet = true }
+        withAnimation(.piliSnappy(duration: 0.25)) { composeBullet = true }
       } label: {
         // Shortened rather than cut off when a narrow column leaves it little room.
         ViewThatFits(in: .horizontal) {
@@ -581,7 +581,7 @@ struct DetailView: View {
     } info: {
       ScrollView {
         videoInfo(video).frame(maxWidth: .infinity, alignment: .leading)
-      }.defaultScrollAnchor(.top).reportsScrollCollapse().id(source.bvid)
+      }.piliDefaultScrollAnchor(.top).reportsScrollCollapse().id(source.bvid)
     } replies: {
       if let aid = video.aid ?? ArchiveNumber.av(video.bvid) {
         // Rebuilt only when what it shows changes: its closures made every render of this page
@@ -596,7 +596,7 @@ struct DetailView: View {
       } else {
         ContentUnavailableView("未找到评论区", systemImage: "text.bubble")
       }
-    }.onGeometryChange(for: Bool.self) {
+    }.piliOnGeometryChange(for: Bool.self) {
       $0.size.width > $0.size.height && $0.size.width >= 540
     } action: {
       // Behind fullscreen the page turns with the phone but stays laid out as it was
@@ -801,7 +801,7 @@ struct DetailView: View {
           BulletQuickBar(
             cid: cid, bvid: video.bvid, uid: uid, time: { model.seconds },
             posted: { model.didPost($0, cid: cid) },
-            close: { withAnimation(.snappy(duration: 0.25)) { composeBullet = false } },
+            close: { withAnimation(.piliSnappy(duration: 0.25)) { composeBullet = false } },
             draft: $bulletDraft)
           .transition(.move(edge: .bottom).combined(with: .opacity))
         }
@@ -815,7 +815,7 @@ struct DetailView: View {
             ToolbarItem(placement: .cancellationAction) { Button("关闭") { sponsorPanel = false } }
           }
         }
-        .presentationDetents([.medium, .large])
+        .piliPresentationDetents([.medium, .large])
       }
       .piliSheet(isPresented: $listen, onDismiss: {
         if let token = listenHandoff, let cid, let position = ListenQueue.shared.returnPosition(token, bvid: video.bvid, cid: cid) {

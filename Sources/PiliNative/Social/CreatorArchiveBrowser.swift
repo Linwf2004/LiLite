@@ -140,7 +140,7 @@ struct CreatorArchiveBrowser: View {
       }
     }
     .listStyle(.plain).environment(\.inListRows, true).reportsScrollCollapse()
-    .navigationDestination(isPresented: $listen) {
+    .piliNavigationDestination(isPresented: $listen) {
       if let first = rows.first {
         CreatorDirectoryListen(video: first, scope: scope, hint: effectiveHint)
       }

@@ -118,14 +118,16 @@ struct Theater: View {
           }
         }.frame(width: size.width, height: size.height).clipped().contentShape(Rectangle())
           .simultaneousGesture(
-            MagnifyGesture().onChanged { v in
+            // MagnificationGesture (iOS 13+) instead of MagnifyGesture
+            // (iOS 17): pinch anchor is the centre on every version.
+            MagnificationGesture().onChanged { v in
               guard showsControls, !system, !clock.picture.inPictureInPicture else { return }
               if initialZoom == nil { initialZoom = zoom }
               touch.pinching = true
               touch.horizontalSeek = nil
               zoom = (initialZoom ?? zoom).magnified(
-                v.magnification,
-                anchor: CGPoint(x: v.startAnchor.x, y: v.startAnchor.y), size: size,
+                v,
+                anchor: CGPoint(x: 0.5, y: 0.5), size: size,
                 shrinks: shrinks)
               if !visible { visible = true }
             }.onEnded { _ in
@@ -547,7 +549,7 @@ struct Theater: View {
           .font(.system(size: 27, weight: .medium))
           .frame(width: 44, height: 48, alignment: .leading).contentShape(Rectangle())
           .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
-          .contentTransition(.symbolEffect(.replace))
+          .piliContentTransition(.symbolEffect(.replace))
       }.accessibilityLabel(clock.playing ? "暂停" : "播放").disabled(!clock.ready)
       if let next = slots.next {
         Button { next(); wake() } label: {
@@ -719,7 +721,7 @@ struct Theater: View {
           .font(.system(size: 20, weight: .medium))
           .frame(width: 46, height: 44).contentShape(Rectangle())
           .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
-          .contentTransition(.symbolEffect(.replace))
+          .piliContentTransition(.symbolEffect(.replace))
       }.accessibilityLabel(clock.playing ? "暂停" : "播放").disabled(!clock.ready)
       if !live, clock.duration > 0 {
         ViewportSeekBar(

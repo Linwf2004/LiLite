@@ -142,7 +142,7 @@ struct ComposerScheduleButton: View {
           }
         }
       }
-      .presentationDetents([.large])
+      .piliPresentationDetents([.large])
     }
   }
 }

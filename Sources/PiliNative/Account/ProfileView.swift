@@ -40,17 +40,17 @@ struct ProfileView: View {
           }
         }
         if let issue = accounts.issue { Text(issue).foregroundStyle(.secondary) }
-      }.listStyle(.insetGrouped).listSectionSpacing(20)
+      }.listStyle(.insetGrouped).piliListSectionSpacing(20)
       .animation(.easeOut(duration: 0.25), value: profile?.mid).piliRefreshable { await refresh() }.piliTabRoot(.mine)
       .navigationTitle("我的").navigationBarTitleDisplayMode(.inline).toolbar {
-        ToolbarItem(placement: .topBarTrailing) { ProfileQuickActions() }
+        ToolbarItem(placement: .navigationBarTrailing) { ProfileQuickActions() }
       }
       .onChange(of: destination) { _, target in
         guard shown != target else { return }
         withAnimation { shown = target }
       }
       .onChange(of: shown) { _, target in if destination != target { destination = target } }
-      .navigationDestination(item: $shown) { target in
+      .piliNavigationDestination(item: $shown) { target in
         switch target {
         case .space(let uid, let name):
           if let mid = Int64(uid) { CreatorSpace(mid: mid, name: name) }

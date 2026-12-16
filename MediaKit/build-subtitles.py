@@ -8,7 +8,7 @@ if mode not in ('host','ios','iossim'): raise SystemExit('usage: build-subtitles
 # iossim: arm64 iOS Simulator build of the same recipe (macOS host only).
 apple_target=mode in ('ios','iossim')
 sdkname='iphonesimulator' if mode=='iossim' else 'iphoneos'
-triple='arm64-apple-ios17.0-simulator' if mode=='iossim' else 'arm64-apple-ios17.0'
+triple='arm64-apple-ios15.0-simulator' if mode=='iossim' else 'arm64-apple-ios15.0'
 kit=Path(__file__).resolve().parent
 base=Path(os.environ.get('PILI_SUBTITLE_CACHE',Path.home()/'.cache/piliplus-native/tools/subtitle'))
 # Explicit local relink: keep the default/pinned build and its cache untouched.
@@ -77,7 +77,7 @@ with lock(base/(mode+'.lock')):
    def afile(s):return "'"+str(s).replace("'","\\'")+"'"
    sdk=(mode=='ios' and os.environ.get('PILI_IOS_SDK')) or (subprocess.check_output(['xcrun','--sdk',sdkname,'--show-sdk-path'],text=True).strip() if ismac else str(Path.home()/'.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk'))
    args=['-target',triple,'-isysroot',sdk]
-   ld=args[:] if ismac else args+['--ld-path='+os.environ.get('PILI_IOS_LINKER',str(Path.home()/'.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld')),'-Wl,-platform_version,ios,17.0,'+json.loads((Path(sdk)/'SDKSettings.json').read_text())['Version']]
+   ld=args[:] if ismac else args+['--ld-path='+os.environ.get('PILI_IOS_LINKER',str(Path.home()/'.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld')),'-Wl,-platform_version,ios,15.0,'+json.loads((Path(sdk)/'SDKSettings.json').read_text())['Version']]
    cfg=out/'cross.ini';cfg.write_text("[binaries]\nc="+afile(apple('clang'))+"\ncpp="+afile(apple('clang++'))+"\nar="+afile(apple('ar' if ismac else 'llvm-ar'))+"\npkg-config="+afile(tool('pkg-config'))+"\n[host_machine]\nsystem='darwin'\ncpu_family='aarch64'\ncpu='aarch64'\nendian='little'\n[properties]\nneeds_exe_wrapper=true\npkg_config_libdir="+afile(pc)+"\n[built-in options]\nc_args="+repr(args)+"\ncpp_args="+repr(args)+"\nc_link_args="+repr(ld)+"\ncpp_link_args="+repr(ld)+"\n")
    os.environ['PKG_CONFIG_LIBDIR']=str(pc);opts+=['--cross-file',str(cfg)]
   for n,v,url,sha,options in sources:

@@ -95,8 +95,8 @@ struct ArchiveSourceEditor:View{
   }
   private func field(_ label:String,_ value:Binding<String>,_ addresses:[URL])->some View{
     Section(label){
-      TextField(label,text:value,axis:.vertical).font(.caption.monospaced()).textInputAutocapitalization(.never)
-        .autocorrectionDisabled().keyboardType(.URL).lineLimit(1...3).privacySensitive()
+      PiliAxisTextField(label,text:value).font(.caption.monospaced()).textInputAutocapitalization(.never)
+        .autocorrectionDisabled().keyboardType(.URL).piliLineLimit(1...3).privacySensitive()
       if !addresses.isEmpty{Menu("选择服务线路"){
         ForEach(Array(addresses.enumerated()),id:\.offset){i,url in Button("\(i+1) · "+(url.host ?? "线路")){value.wrappedValue=url.absoluteString}}
       }}

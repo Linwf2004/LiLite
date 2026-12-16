@@ -87,9 +87,10 @@ struct DownloadRow: View {
 }
 private struct TransferIndicator: View {
   let video: OfflineVideo
+  @ObservedObject private var progress = Downloads.shared.progress
   var body: some View {
     let downloads = Downloads.shared
-    let value = downloads.progress.values[video.id] ?? 0
+    let value = progress.values[video.id] ?? 0
     HStack(spacing: 8) {
       ProgressView(value: value).tint(.accentColor)
       Text("\(Int((value * 100).rounded()))%").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -458,7 +459,7 @@ struct CacheSelection: View {
     }
     .navigationTitle("缓存视频").navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
+      ToolbarItem(placement: .navigationBarTrailing) {
         Menu {
           Toggle("同时缓存字幕和弹幕", isOn: $extras)
           if let collection, let owner {

@@ -41,7 +41,7 @@ struct FolderEditor: View {
           if !isDefault {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
               Text("简介").frame(width: 44, alignment: .leading)
-              TextField("可填写简介", text: $intro, axis: .vertical).lineLimit(2...6)
+              PiliAxisTextField("可填写简介", text: $intro).piliLineLimit(2...6)
                 .onChange(of: intro) { _, value in
                   if value.count > 200 { intro = String(value.prefix(200)) }
                 }

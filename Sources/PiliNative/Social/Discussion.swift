@@ -458,13 +458,13 @@ struct Discussion: View {
       Spacer(minLength: 8)
       Button {
         TouchFeedback.light()
-        withAnimation(.snappy(duration: 0.25)) {
+        withAnimation(.piliSnappy(duration: 0.25)) {
           chosenSort = sort == 3 ? 2 : 3
           loadedForWriting = false
         }
       } label: {
         Label(sort == 3 ? "按热度" : "按时间", systemImage: "arrow.up.arrow.down")
-          .font(.footnote).contentTransition(.numericText())
+          .font(.footnote).piliContentTransition(.numericText())
       }
       .buttonStyle(.plain).foregroundStyle(.secondary)
       .accessibilityLabel("回复排序：" + (sort == 3 ? "按热度" : "按时间"))
@@ -489,7 +489,7 @@ struct Discussion: View {
         if sortable {
           Button {
             TouchFeedback.light()
-            withAnimation(.snappy(duration: 0.25)) {
+            withAnimation(.piliSnappy(duration: 0.25)) {
               chosenSort = sort == 3 ? 2 : 3
               loadedForWriting = false
               foldCard = nil
@@ -497,7 +497,7 @@ struct Discussion: View {
             }
           } label: {
             Label(sort == 3 ? "最热" : "最新", systemImage: "arrow.up.arrow.down")
-              .font(.footnote.weight(.medium)).contentTransition(.numericText())
+              .font(.footnote.weight(.medium)).piliContentTransition(.numericText())
           }.buttonStyle(.plain).foregroundStyle(.secondary)
             .accessibilityLabel("评论排序：" + (sort == 3 ? "最热" : "最新"))
         }
@@ -607,7 +607,7 @@ struct Discussion: View {
       pictures = []
       share = false
     }
-    .navigationDestination(item: $route) { target in
+    .piliNavigationDestination(item: $route) { target in
       routeDestination(target).environment(\.replyPanelPresenter, nil).environment(\.panelBottomInset, 0)
     }
     .overlay(alignment: .bottomTrailing) {
@@ -672,7 +672,7 @@ struct Discussion: View {
         }
       }
     ) {
-      writingPanel.modifier(NativeInterfaceScale()).presentationBackground(.clear)
+      writingPanel.modifier(NativeInterfaceScale()).piliPresentationBackground(.clear)
     }.confirmationDialog(
       "删除这条评论？", isPresented: Binding(get: { removal != nil }, set: { if !$0 { removal = nil } }),
       presenting: removal
@@ -712,7 +712,7 @@ struct Discussion: View {
     let reserve: CGFloat =
       composerPanel != nil ? max(base, keyboardSpace) : (keyboardShown ? keyboardSpace : 0)
     return VStack(spacing: 0) {
-      Color.clear.contentShape(.rect)
+      Color.clear.contentShape(Rectangle())
         .onTapGesture { if !sending && !importing { writing = false } }
         .accessibilityLabel("关闭评论面板").accessibilityAddTraits(.isButton)
       composerBody(canSend: canSend, prompt: prompt, reserve: reserve)
@@ -892,7 +892,7 @@ struct Discussion: View {
         .background(
           selected ? Color.accentColor.opacity(0.14) : Color.clear,
           in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .contentShape(.rect)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain).accessibilityLabel(label)
   }
@@ -1251,17 +1251,17 @@ struct Discussion: View {
         } keyframes: { _ in
           KeyframeTrack {
             CubicKeyframe(active ? 1.3 : 0.88, duration: 0.12)
-            SpringKeyframe(1, duration: 0.4, spring: .bouncy(duration: 0.4, extraBounce: 0.2))
+            SpringKeyframe(1, duration: 0.4, spring: .piliBouncy(duration: 0.4, extraBounce: 0.2))
           }
         }
       if let n = r.like, n > 0 {
         Text(Int64(n).formatted(.number.notation(.compactName))).monospacedDigit()
-          .contentTransition(.numericText())
+          .piliContentTransition(.numericText())
       }
     }
     .foregroundStyle(active ? Color.accentColor : Color.secondary)
-    .animation(.snappy(duration: 0.25), value: active)
-    .animation(.snappy(duration: 0.25), value: r.like)
+    .animation(.piliSnappy(duration: 0.25), value: active)
+    .animation(.piliSnappy(duration: 0.25), value: r.like)
     .accessibilityElement(children: .combine).accessibilityLabel("点赞 \(r.like ?? 0)")
   }
   @MainActor private func change(_ r: Reply, _ kind: String, _ flag: String, as uid: String) async {

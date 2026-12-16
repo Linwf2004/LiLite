@@ -6,8 +6,8 @@ sha=8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
 mode=${1:-ios}
 case "$mode" in ios|iossim|host) ;; *) echo 'usage: build-ffmpeg.sh ios|iossim|host' >&2;exit 2;; esac
 # iossim: arm64 iOS Simulator build of the same configuration (macOS host only).
-sdkname=iphoneos; triple=arm64-apple-ios17.0
-if [[ "$mode" == iossim ]];then sdkname=iphonesimulator; triple=arm64-apple-ios17.0-simulator; fi
+sdkname=iphoneos; triple=arm64-apple-ios15.0
+if [[ "$mode" == iossim ]];then sdkname=iphonesimulator; triple=arm64-apple-ios15.0-simulator; fi
 base="${PILI_MEDIA_CACHE:-$HOME/.cache/piliplus-native/tools/ffmpeg-$version}"
 mkdir -p "$base/download"
 # Keep configure, make and install paired when verification and IPA packaging use one cache.
@@ -55,7 +55,7 @@ if [[ "$mode" == ios || "$mode" == iossim ]];then
   if [[ $(uname -s) != Darwin ]];then
     iosld="${PILI_IOS_LINKER:-$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld}"
     sdkversion=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["Version"])' "$sdk/SDKSettings.json")
-    config+=(--extra-ldflags="--ld-path=$iosld -Wl,-platform_version,ios,17.0,$sdkversion")
+    config+=(--extra-ldflags="--ld-path=$iosld -Wl,-platform_version,ios,15.0,$sdkversion")
   fi
 else
   # A native LGPL encoder is used only by the Linux fixture runner. iOS produces H.264 via VideoToolbox.

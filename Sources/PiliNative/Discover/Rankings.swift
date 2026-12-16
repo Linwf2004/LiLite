@@ -82,7 +82,7 @@ struct Rankings: View {
         }
       }
       .padding(.vertical, 6)
-      .animation(.snappy(duration: 0.25), value: mode)
+      .animation(.piliSnappy(duration: 0.25), value: mode)
       Group {
         if mode == .rank {
           HStack(spacing: 0) {
@@ -151,7 +151,7 @@ struct Rankings: View {
             let current = z == chart
             Button {
               TouchFeedback.light()
-              withAnimation(.snappy(duration: 0.22)) { chart = z }
+              withAnimation(.piliSnappy(duration: 0.22)) { chart = z }
             } label: {
               Text(z.title)
                 .font(.subheadline.weight(current ? .semibold : .regular))
@@ -171,9 +171,9 @@ struct Rankings: View {
           }
         }.padding(.horizontal, 6).padding(.vertical, 6).padding(.bottom, bottomClearance)
       }
-      .scrollIndicators(.hidden)
+      .piliScrollIndicators(.hidden)
       .frame(width: 76)
-      .onChange(of: chart) { _, v in withAnimation(.snappy) { proxy.scrollTo(v, anchor: .center) } }
+      .onChange(of: chart) { _, v in withAnimation(.piliSnappy) { proxy.scrollTo(v, anchor: .center) } }
     }
     .background(Color(uiColor: .secondarySystemBackground).opacity(0.5))
   }

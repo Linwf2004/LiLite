@@ -36,7 +36,7 @@ struct CreatorSpace: View {
   @State private var collapsed = false
   // The section pager: one vertical page per tab, side by side.
   @State private var pageSize = CGSize(width: 400, height: 800)
-  @State private var motion = PagerIndicatorMotion()
+  @StateObject private var motion = PagerIndicatorMotion()
   @State private var paged: String?
   @State private var visited = Set<String>()
   @State private var scrollers = SpaceScrollers()
@@ -44,12 +44,12 @@ struct CreatorSpace: View {
   private final class SwipeFlag { var on = false }
   @State private var swipe = SwipeFlag()
   // Section rows, kept while switching tabs.
-  @State private var dynamics = InlinePager<DynamicEntry>()
-  @State private var uploads = InlinePager<Video>()
+  @StateObject private var dynamics = InlinePager<DynamicEntry>()
+  @StateObject private var uploads = InlinePager<Video>()
   /// 投稿 › 图文 lists the posts in place, as the official space does.
-  @State private var opus = InlinePager<CreatorOpus.Opus>()
-  @State private var bangumi = InlinePager<CreatorSpaceRecord.Media>()
-  @State private var folders = SpaceFolders()
+  @StateObject private var opus = InlinePager<CreatorOpus.Opus>()
+  @StateObject private var bangumi = InlinePager<CreatorSpaceRecord.Media>()
+  @StateObject private var folders = SpaceFolders()
   @State private var category: String?
   @State private var order = "pubdate"
   @State private var playing: SpacePlay?
@@ -93,8 +93,8 @@ struct CreatorSpace: View {
     .background(Color(uiColor: .systemBackground))
     .navigationTitle(header?.name ?? name)
     .navigationBarTitleDisplayMode(.inline)
-    .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
-    .toolbarBackground(barSolid ? .visible : .hidden, for: .navigationBar)
+    .piliToolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
+    .piliToolbarBackground(barSolid ? .visible : .hidden, for: .navigationBar)
     .toolbar {
       ToolbarItem(placement: .principal) {
         Text(header?.name ?? name).font(.headline).lineLimit(1)
@@ -104,14 +104,14 @@ struct CreatorSpace: View {
       // arrives behind it, and buttons put up over the blank loading page went blank for a moment
       // then came back. 预约 (known only then too) is in 更多, so they never shuffle either.
       if barButtons {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
           Button { route = .search } label: { Image(systemName: "magnifyingglass") }
             .accessibilityLabel("搜索空间")
           moreMenu
         }
       }
     }
-    .navigationDestination(item: $route) { destination($0) }
+    .piliNavigationDestination(item: $route) { destination($0) }
     .momentNavigation()
     .piliSheet(isPresented: $showPerson) {
       if let person = header {
@@ -194,17 +194,17 @@ struct CreatorSpace: View {
       // Pages start right under the bar: a page shorter than the pager's view was centred in it,
       // leaving a gap above the pinned tabs.
       .frame(height: pageHeight, alignment: .top)
-      .scrollTargetLayout()
+      .piliScrollTargetLayout()
     }
-    .scrollIndicators(.hidden)
-    .scrollTargetBehavior(.paging)
-    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    .piliScrollIndicators(.hidden)
+    .piliScrollTargetBehaviorPaging()
+    .piliScrollBounceBehavior(.basedOnSize, axes: .horizontal)
     // The pager is the scroll view next to the bar: without this its soft edge washed the banner
     // out behind the bar.
     .piliScrollEdgeEffectHidden(!collapsed, for: .top)
     // Pages sit below the bar; the banner draws above them, so neither scroller may clip it.
-    .scrollClipDisabled()
-    .scrollPosition(id: $paged)
+    .piliScrollClipDisabled()
+    .piliScrollPosition(id: $paged)
     .piliOnScrollGeometryChange(for: CGFloat.self) { g in
       g.containerSize.width > 0 ? g.contentOffset.x / g.containerSize.width : 0
     } action: { _, value in
@@ -233,7 +233,7 @@ struct CreatorSpace: View {
         paged = value
       } else {
         alignPages()
-        withAnimation(.smooth(duration: 0.32)) { paged = value }
+        withAnimation(.piliSmooth(duration: 0.32)) { paged = value }
       }
     }
     // A swipe to the right anywhere goes Back, as the system's content swipe does: past the first
@@ -251,7 +251,7 @@ struct CreatorSpace: View {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
           profile(space)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if $0 > 0 { headerHeight = $0 } }
+            .piliOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { if $0 > 0 { headerHeight = $0 } }
             .modifier(HeldInPlace(index: index, motion: motion, width: pageSize.width))
           if let tab {
             Section {
@@ -277,7 +277,7 @@ struct CreatorSpace: View {
       // The pager lays its pages out below the bar. The banner reaches up behind the bar by
       // drawing past the page's top edge, so the page clips to its own width (other pages' header
       // copies stay hidden) and to the bar's height above it, instead of to its frame.
-      .scrollClipDisabled()
+      .piliScrollClipDisabled()
       .clipShape(RaisedClip(raise: topInset))
       .piliScrollEdgeEffectHidden(!collapsed, for: .top)
       .piliOnScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 110 } action: { _, fold in
@@ -406,7 +406,7 @@ struct CreatorSpace: View {
   private func statCell(_ n: Int64?, _ label: String) -> some View {
     VStack(spacing: 2) {
       Text(n.map { $0.formatted(.number.notation(.compactName)) } ?? "–")
-        .font(.body.weight(.medium).monospacedDigit()).contentTransition(.numericText())
+        .font(.body.weight(.medium).monospacedDigit()).piliContentTransition(.numericText())
       Text(label).font(.caption).foregroundStyle(.secondary)
     }
     .frame(maxWidth: .infinity).contentShape(Rectangle())
@@ -1015,7 +1015,7 @@ private struct SpaceArchiveRow: View {
 /// reads the pager position, so a swipe does not rebuild the pages.
 private struct HeldInPlace: ViewModifier {
   let index: Int
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   let width: CGFloat
   func body(content: Content) -> some View {
     content.offset(x: (motion.progress - CGFloat(index)) * width)
@@ -1208,7 +1208,7 @@ struct SpaceHomeSection: View {
           .foregroundStyle(data.onAir ? Color.white : Color.accentColor)
           .frame(width: 40, height: 40)
           .background(data.onAir ? Color.pink : Color.accentColor.opacity(0.12), in: Circle())
-          .symbolEffect(.variableColor.iterative, options: .repeating, isActive: data.onAir)
+          .piliSymbolEffect(.variableColor.iterative, options: .repeating, isActive: data.onAir)
         VStack(alignment: .leading, spacing: 2) {
           Text(data.onAir ? "正在直播" : "直播间").font(.subheadline.weight(.semibold))
           if let t = data.roomTitle, !t.isEmpty {
@@ -1262,7 +1262,7 @@ private struct SpaceVideoCard: View {
           .clipped()
           .cardZoomCover(radius: 8)
         Text(row.title).font(.subheadline).foregroundStyle(.primary)
-          .lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+          .piliLineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
           .padding(.horizontal, 8).padding(.vertical, 8)
       }
       .background(Color(uiColor: .systemBackground))
@@ -1283,24 +1283,24 @@ private struct SpaceStatLabel: LabelStyle {
 }
 
 /// The space's favourite folders: created ones, then collected ones, each with its count.
-@MainActor @Observable final class SpaceFolders {
+@MainActor final class SpaceFolders: ObservableObject {
   struct Row: Decodable, Identifiable {
     let id: Int64, title: String?, cover: String?, media_count: Int?, type: Int?, state: Int?
     var key: String { "\(type ?? 0):\(id)" }
   }
   private struct Payload: Decodable { let count: Int?, list: [Row]?, has_more: Bool? }
   private struct GroupData: Decodable { let name: String?, mediaListResponse: Payload? }
-  var names = ["创建的收藏夹", "收藏和订阅"]
-  var values: [[Row]] = [[], []]
-  var counts = [0, 0]
-  var next = [0, 0]
-  var loading = [false, false]
-  var ready = false
-  var issue: String?
-  var busy = false
-  @ObservationIgnored private var scope: String?
-  @ObservationIgnored private var mid: Int64 = 0
-  @ObservationIgnored private var owner = ""
+  @Published var names = ["创建的收藏夹", "收藏和订阅"]
+  @Published var values: [[Row]] = [[], []]
+  @Published var counts = [0, 0]
+  @Published var next = [0, 0]
+  @Published var loading = [false, false]
+  @Published var ready = false
+  @Published var issue: String?
+  @Published var busy = false
+  private var scope: String?
+  private var mid: Int64 = 0
+  private var owner = ""
 
   func start(mid: Int64, owner: String) async {
     let key = "\(mid):\(owner)"
@@ -1358,7 +1358,7 @@ private struct SpaceStatLabel: LabelStyle {
 }
 
 private struct SpaceFolderSection: View {
-  let model: SpaceFolders
+  @ObservedObject var model: SpaceFolders
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       if model.ready {

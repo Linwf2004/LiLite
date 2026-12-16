@@ -60,6 +60,7 @@ struct PlayerKeyboard: ViewModifier {
       canPlay: toggle != nil || player.playbackItem != nil, locked: locked)
   }
   private static var milliseconds: Int { Int(ProcessInfo.processInfo.systemUptime * 1000) }
+  @available(iOS 17, *)
   private static func key(_ press: KeyPress) -> PlayerKey? {
     let v = press.key
     if v == .return { return .enter }
@@ -90,6 +91,7 @@ struct PlayerKeyboard: ViewModifier {
     default: return nil
     }
   }
+  @available(iOS 17, *)
   private func keypress(_ press: KeyPress) -> KeyPress.Result {
     guard canReceive, press.modifiers.intersection([.command, .control, .option]).isEmpty else {
       cancelHolds()
@@ -332,10 +334,18 @@ struct PlayerKeyboard: ViewModifier {
     }
   }
   func body(content: Content) -> some View {
+    // Hardware-keyboard control needs onKeyPress (iOS 17); iOS 15 keeps
+    // every other part of this modifier.
+    if #available(iOS 17, *) {
+      base(content).onKeyPress(phases: [.down, .up, .repeat], action: keypress)
+    } else {
+      base(content)
+    }
+  }
+  private func base(content: Content) -> some View {
     content.background(PlayerKeyFocusMarker(owner: fence).allowsHitTesting(false)).focusable(
       enabled && foreground
-    ).focused($focused).focusEffectDisabled()
-      .onKeyPress(phases: [.down, .up, .repeat], action: keypress)
+    ).focused($focused).piliFocusEffectDisabled()
       .overlay(alignment: .bottom) {
         if let feedback {
           Text(feedback).font(.caption.bold()).foregroundStyle(.white).padding(6).background(
@@ -386,7 +396,7 @@ struct PlayerKeyboard: ViewModifier {
         TapGesture().onEnded { if enabled && foreground && !textEditing { focused = true } }
       )
       .piliSheet(isPresented: $capture) {
-        CapturePanel(player, automatic: true).presentationDetents([.medium, .large])
+        CapturePanel(player, automatic: true).piliPresentationDetents([.medium, .large])
       }
       .piliSheet(
         isPresented: $composer,

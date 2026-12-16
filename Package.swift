@@ -8,35 +8,18 @@ import Foundation
 let fastBuild = ProcessInfo.processInfo.environment["PILI_FAST_BUILD"] == "1"
 let developmentFlags: [SwiftSetting] = fastBuild ? [.unsafeFlags(["-no-whole-module-optimization"])] : []
 
-// `build.sh --prepare` packs Firebase's official static frameworks (device + simulator slices)
-// into static-library XCFrameworks in FirebaseSDK/xcframeworks (Tools/firebase_sdk.py); each one
-// is a binary target here. Framework headers are identical for both slices: -F FirebaseSDK/iphoneos.
-let firebaseSDK = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-  .appendingPathComponent("FirebaseSDK")
-let firebaseXCFrameworks = firebaseSDK.appendingPathComponent("xcframeworks")
-let firebaseNames = ((try? FileManager.default.contentsOfDirectory(atPath: firebaseXCFrameworks.path)) ?? [])
-  .filter { $0.hasSuffix(".xcframework") }.map { String($0.dropLast(".xcframework".count)) }.sorted()
-let firebaseTargets: [Target] = firebaseNames.map {
-  .binaryTarget(name: $0, path: "FirebaseSDK/xcframeworks/\($0).xcframework")
-}
+// iOS 15 branch: Firebase is disabled (see Sources/CFirebaseTelemetry/Telemetry.m
+// and docs/ios15.md), so there are no Firebase binary targets to stage.
 
 let package = Package(
   name: "PiliNative",
-  platforms: [.iOS("17.0")],
+  platforms: [.iOS("15.0")],
   products: [.library(name: "PiliNative", targets: ["PiliNative"])],
   dependencies: [.package(path: "Wire"), .package(path: "ArchiveKit"), .package(path: "MediaKit"), .package(path: "ColorKit")],
-  targets: firebaseTargets + [
+  targets: [
     .target(
       name: "CFirebaseTelemetry",
-      dependencies: firebaseNames.map { .target(name: $0) },
-      // -fno-modules: textual #import of the plain ObjC headers. Importing the framework modules
-      // would pull in the per-slice *-Swift.h headers, which differ between device and simulator.
-      cSettings: [.unsafeFlags(["-F", firebaseSDK.appendingPathComponent("iphoneos").path, "-fno-modules"])],
-      linkerSettings: [
-        .unsafeFlags(["-Xlinker", "-ObjC"]),
-        .linkedLibrary("sqlite3"), .linkedLibrary("z"), .linkedLibrary("c++"),
-        .linkedFramework("SystemConfiguration"), .linkedFramework("Security")
-      ]),
+      dependencies: []),
     .target(
       name: "PiliNative",
       dependencies: [
