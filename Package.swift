@@ -1,4 +1,5 @@
 // swift-tools-version: 5.10
+// CI retrigger after queued runner cancellation (round 6).
 import PackageDescription
 import Foundation
 
