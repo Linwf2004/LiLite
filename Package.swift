@@ -1,5 +1,5 @@
 // swift-tools-version: 5.10
-// CI retrigger after queued runner cancellation (round 6).
+// CI retrigger after queued runner cancellation (rounds 6-7); iOS 27 APIs compiler-guarded for Xcode 26 fallback.
 import PackageDescription
 import Foundation
 
