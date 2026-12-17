@@ -108,7 +108,7 @@ struct FollowedSeasons: View {
                       .piliSymbol(size: 15, weight: .semibold).foregroundStyle(FollowedSeasonRow<EmptyView>.grey)
                       .frame(width: 30, height: 30).contentShape(Rectangle())
                   }
-                  .menuStyle(.button).buttonStyle(.plain)
+                  .piliMenuStyleButton().buttonStyle(.plain)
                   .accessibilityLabel("更多")
                 }
               }

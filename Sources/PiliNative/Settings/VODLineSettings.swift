@@ -75,7 +75,7 @@ struct VODLineSettings: View {
                 if testing, let result = states[line] {
                   HStack(spacing: 8) {
                     if case .measured(let n) = result, peak > 0 {
-                      Capsule().fill(Color.accentColor.gradient)
+                      Capsule().fill(Color.accentColor.piliGradient)
                         .frame(width: max(6, 90 * n / peak), height: 4)
                     }
                     Text(result.text).font(.caption.monospacedDigit()).foregroundStyle(.secondary)

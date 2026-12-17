@@ -148,7 +148,7 @@ struct EpisodeCacheView: View {
             HStack {
               Spacer()
               if busy { ProgressView() }
-              Text("开始缓存").fontWeight(.semibold)
+              Text("开始缓存").piliFontWeight(.semibold)
               Spacer()
             }
           }.disabled(busy)

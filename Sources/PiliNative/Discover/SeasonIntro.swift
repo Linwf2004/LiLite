@@ -881,7 +881,7 @@ private struct SeasonActionColumns: View {
     } label: {
       Color.clear.contentShape(Rectangle())
     }
-    .menuStyle(.button).buttonStyle(.plain)
+    .piliMenuStyleButton().buttonStyle(.plain)
     .accessibilityLabel("分享") }
     .alert("提示", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
       Button("好") {}

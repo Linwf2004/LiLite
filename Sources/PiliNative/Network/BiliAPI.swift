@@ -152,8 +152,13 @@ actor BiliAPI {
     else { throw URLError(.badURL) }
     guard let csrf = user.csrf(for: url) else { throw ServiceError("请先登录") }
     let dynamicComplaint = service == .main && path == "/x/dynamic/feed/dynamic_report/add"
-    let targetURL =
-      dynamicComplaint ? url.appending(queryItems: [.init(name: "csrf", value: csrf)]) : url
+    let targetURL: URL = {
+      guard dynamicComplaint,
+        var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+      else { return url }
+      parts.queryItems = (parts.queryItems ?? []) + [.init(name: "csrf", value: csrf)]
+      return parts.url ?? url
+    }()
     var req = URLRequest(url: targetURL, timeoutInterval: 18)
     req.httpMethod = "POST"
     req.setValue(

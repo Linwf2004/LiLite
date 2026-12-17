@@ -21,7 +21,7 @@ enum PlaybackEngineKind: String, CaseIterable {
   var itemPublisher: AnyPublisher<AnyObject?, Never> { get }
   var statePublisher: AnyPublisher<Void, Never> { get }
   var rate: Float { get set }
-  var defaultRate: Float { get set }
+  var piliDefaultRate: Float { get set }
   var presentationVolume: Float { get set }
   var isMuted: Bool { get set }
   var isExternalPlaybackActive: Bool { get }
@@ -71,12 +71,16 @@ extension AVPlayer: PlaybackEngine {
     publisher(for: \.currentItem).map { $0 as AnyObject? }.eraseToAnyPublisher()
   }
   var statePublisher: AnyPublisher<Void, Never> {
-    Publishers.MergeMany([
+    var publishers: [AnyPublisher<Void, Never>] = [
       publisher(for: \.rate).map { _ in () }.eraseToAnyPublisher(),
-      publisher(for: \.defaultRate).map { _ in () }.eraseToAnyPublisher(),
       publisher(for: \.timeControlStatus).map { _ in () }.eraseToAnyPublisher(),
       publisher(for: \.isExternalPlaybackActive).map { _ in () }.eraseToAnyPublisher(),
-    ]).eraseToAnyPublisher()
+    ]
+    if #available(iOS 16, *) {
+      publishers.append(
+        publisher(for: \.defaultRate).map { _ in () }.eraseToAnyPublisher())
+    }
+    return Publishers.MergeMany(publishers).eraseToAnyPublisher()
   }
 }
 

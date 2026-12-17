@@ -31,7 +31,7 @@ struct ArchiveProgramInfo:View {
               if size.width.isFinite,size.height.isFinite,size.width>0,size.height>0{LabeledContent("画面尺寸",value:"\(Int(size.width)) × \(Int(size.height))")}
               let t=player.currentTime().seconds,d=player.playbackDuration
               if t.isFinite,d.isFinite{LabeledContent("进度",value:clockText(t)+" / "+clockText(d))}
-              LabeledContent("速度",value:player.defaultRate.formatted()+"×")
+              LabeledContent("速度",value:player.piliDefaultRate.formatted()+"×")
               LabeledContent("音量",value:player.isMuted ? "静音":String(Int(player.presentationVolume*100))+"%")
               if let log=(current as? AVPlayerItem)?.accessLog()?.events.last{
                 if log.observedBitrate.isFinite,log.observedBitrate>0{LabeledContent("实测码率",value:"\(Int(log.observedBitrate/1000)) kbps")}

@@ -6,6 +6,18 @@ import Network
 
 import Security
 
+/// Proxy endpoint resolved from settings/system. `ProxyConfiguration`
+/// itself is iOS 17+; on iOS 15 the HTTP/1.1 connection goes direct
+/// (URLSession traffic still honours the proxy via APIProxy.apply).
+struct HTTP11ProxyConfig {
+  enum Kind { case httpConnect, socks5 }
+  var kind: Kind
+  var host: String
+  var port: NWEndpoint.Port
+  var username: String?
+  var password: String?
+}
+
 private enum HTTP11Proxy {
   typealias Row = [String: Any]
   private final class PACResult { var rows: [Row]? }
@@ -32,7 +44,7 @@ private enum HTTP11Proxy {
     guard let rows = box.rows else { throw URLError(.cannotConnectToHost) }
     return rows
   }
-  private static func choose(_ rows: [Row], _ url: URL, depth: Int) throws -> ProxyConfiguration? {
+  private static func choose(_ rows: [Row], _ url: URL, depth: Int) throws -> HTTP11ProxyConfig? {
     guard depth < 3, let row = rows.first, let kind = row[kCFProxyTypeKey as String] as? String
     else { throw ServiceError("无法读取系统代理") }
     if kind == kCFProxyTypeNone as String { return nil }
@@ -57,33 +69,27 @@ private enum HTTP11Proxy {
       let n = row[kCFProxyPortNumberKey as String] as? Int,
       let p = UInt16(exactly: n), p > 0, let port = NWEndpoint.Port(rawValue: p)
     else { throw ServiceError("系统代理地址无效") }
-    let endpoint = NWEndpoint.hostPort(host: .init(host), port: port)
-    var proxy: ProxyConfiguration
+    let proxyKind: HTTP11ProxyConfig.Kind
     if kind == kCFProxyTypeHTTP as String || kind == kCFProxyTypeHTTPS as String {
-      proxy = .init(httpCONNECTProxy: endpoint)
+      proxyKind = .httpConnect
     } else if kind == kCFProxyTypeSOCKS as String {
-      proxy = .init(socksv5Proxy: endpoint)
+      proxyKind = .socks5
     } else {
       throw ServiceError("系统代理类型不支持，可选择自动协商")
     }
-    proxy.allowFailover = false
-    if let user = row[kCFProxyUsernameKey as String] as? String,
-      let password = row[kCFProxyPasswordKey as String] as? String
-    {
-      proxy.applyCredential(username: user, password: password)
-    }
-    return proxy
+    return HTTP11ProxyConfig(
+      kind: proxyKind, host: host, port: port,
+      username: row[kCFProxyUsernameKey as String] as? String,
+      password: row[kCFProxyPasswordKey as String] as? String)
   }
-  static func resolve(_ preference: APIProxy, url: URL) async throws -> ProxyConfiguration? {
+  static func resolve(_ preference: APIProxy, url: URL) async throws -> HTTP11ProxyConfig? {
     if preference.enabled {
       let proxy = try preference.validated()
       guard let n = UInt16(proxy.port), let port = NWEndpoint.Port(rawValue: n) else {
         throw ServiceError("无效的接口代理")
       }
-      var config = ProxyConfiguration(
-        httpCONNECTProxy: .hostPort(host: .init(proxy.host), port: port))
-      config.allowFailover = false
-      return config
+      return HTTP11ProxyConfig(
+        kind: .httpConnect, host: proxy.host, port: port, username: nil, password: nil)
     }
     return try await withCheckedThrowingContinuation { continuation in
       DispatchQueue.global(qos: .utility).async {
@@ -105,7 +111,7 @@ private final class HTTP11Job: @unchecked Sendable {
   private var parser: HTTP11Reply, stopped = false,
     continuation: CheckedContinuation<HTTP11Result, Error>?
   private var deadline: DispatchWorkItem?
-  init(_ input: URLRequest, proxy: ProxyConfiguration?, limit: Int) throws {
+  init(_ input: URLRequest, proxy: HTTP11ProxyConfig?, limit: Int) throws {
     guard let url = input.url, let name = url.host, let n = UInt16(exactly: url.port ?? 443),
       let port = NWEndpoint.Port(rawValue: n), n > 0
     else { throw URLError(.badURL) }
@@ -125,10 +131,20 @@ private final class HTTP11Job: @unchecked Sendable {
       }, queue)
     }
     let parameters = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
-    if let proxy {
+    if let proxy, #available(iOS 17, *) {
+      let endpoint = NWEndpoint.hostPort(host: .init(proxy.host), port: proxy.port)
+      var config: ProxyConfiguration =
+        switch proxy.kind {
+        case .httpConnect: ProxyConfiguration(httpCONNECTProxy: endpoint)
+        case .socks5: ProxyConfiguration(socksv5Proxy: endpoint)
+        }
+      config.allowFailover = false
+      if let username = proxy.username, let password = proxy.password {
+        config.applyCredential(username: username, password: password)
+      }
       let context = NWParameters.PrivacyContext(description: "PiliNative.HTTP11.proxy")
       context.disableLogging()
-      context.proxyConfigurations = [proxy]
+      context.proxyConfigurations = [config]
       parameters.setPrivacyContext(context)
     }
     connection = NWConnection(host: .init(name), port: port, using: parameters)

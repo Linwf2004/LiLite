@@ -153,7 +153,7 @@ struct CommunityReport: View {
         Section {
           Button { Task { await submit() } } label: {
             HStack {
-              Text("提交举报").fontWeight(.semibold)
+              Text("提交举报").piliFontWeight(.semibold)
               if busy { Spacer(); ProgressView() }
             }
           }

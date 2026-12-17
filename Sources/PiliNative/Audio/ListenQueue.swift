@@ -165,7 +165,7 @@ struct ListenTrack: Codable, Identifiable, Equatable {
   func setSpeed(_ v: Double) {
     guard v.isFinite else { return }
     speed = (min(2, max(0.5, v)) * 10).rounded() / 10
-    player.defaultRate = Float(speed)
+    player.piliDefaultRate = Float(speed)
     if wantsSound && !loading && !interruptionGate.interrupted {
       player.playImmediately(atRate: Float(speed))
     }
@@ -433,7 +433,7 @@ struct ListenTrack: Codable, Identifiable, Equatable {
       self.pause()
     }
     clock = startAt
-    player.defaultRate = Float(speed)
+    player.piliDefaultRate = Float(speed)
     catalog.hydrated = { [weak self] in self?.hydrateCurrent() }
     monitorAudio(epoch: epoch)
     reloadSegments()

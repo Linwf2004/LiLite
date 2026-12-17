@@ -447,7 +447,7 @@ import UIKit
     selected = step.video
     selectedHost = host
     // Keep the AVKit decoder's available frame window centred on the independently scheduled
-    // picture. Never overwrite defaultRate; UI-requested rate changes enter through the branch above.
+    // picture. Never overwrite piliDefaultRate; UI-requested rate changes enter through the branch above.
     // Refresh-rate estimates can vary each vsync. Rate writes also notify AVKit/system media
     // observers, so apply this slow drift correction at most four times per wall-clock second.
     if abs(Double(p.rate) - step.videoRate) > 0.00005, host - lastRateHost >= 0.25 {

@@ -580,8 +580,10 @@ struct PlayerLevelHUD: View {
       Image(systemName: "sun.max")
     } else if percent <= 0 {
       Image(systemName: "speaker.slash")
-    } else {
+    } else if #available(iOS 16, *) {
       Image(systemName: "speaker.wave.3", variableValue: Double(percent) / 100)
+    } else {
+      Image(systemName: percent < 34 ? "speaker.wave.1" : percent < 67 ? "speaker.wave.2" : "speaker.wave.3")
     }
   }
   var body: some View {

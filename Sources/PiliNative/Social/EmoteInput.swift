@@ -68,7 +68,7 @@ struct EmotePalette: View {
                   } else {
                     Text(token).lineLimit(2)
                   }
-                }.accessibilityLabel(e.meta?.alias ?? token).contextMenu {
+                }.accessibilityLabel(e.meta?.alias ?? token).piliContextMenuPreview {
                   Text(e.meta?.alias ?? token)
                   Button("插入") {
                     select(token)

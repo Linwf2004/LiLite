@@ -35,13 +35,22 @@ import UIKit
   }
   func clear() {
     isHidden = true
-    screen.sampleBufferRenderer.flush(removingDisplayedImage: true)
+    if #available(iOS 17, *) {
+      screen.sampleBufferRenderer.flush(removingDisplayedImage: true)
+    } else {
+      screen.flushAndRemoveImage()
+    }
     format = nil
   }
   func show(_ image: CVPixelBuffer, pts: CMTime) -> Bool {
-    let renderer = screen.sampleBufferRenderer
-    if renderer.status == .failed { renderer.flush(removingDisplayedImage: true) }
-    guard renderer.isReadyForMoreMediaData else { return false }
+    if #available(iOS 17, *) {
+      let renderer = screen.sampleBufferRenderer
+      if renderer.status == .failed { renderer.flush(removingDisplayedImage: true) }
+      guard renderer.isReadyForMoreMediaData else { return false }
+    } else {
+      if screen.status == .failed { screen.flushAndRemoveImage() }
+      guard screen.isReadyForMoreMediaData else { return false }
+    }
     if format.map({ CMVideoFormatDescriptionMatchesImageBuffer($0, imageBuffer: image) }) != true {
       guard
         CMVideoFormatDescriptionCreateForImageBuffer(
@@ -63,7 +72,11 @@ import UIKit
     CFDictionarySetValue(
       dict, Unmanaged.passUnretained(kCMSampleAttachmentKey_DisplayImmediately).toOpaque(),
       Unmanaged.passUnretained(kCFBooleanTrue).toOpaque())
-    renderer.enqueue(sample)
+    if #available(iOS 17, *) {
+      screen.sampleBufferRenderer.enqueue(sample)
+    } else {
+      screen.enqueue(sample)
+    }
     return true
   }
 }

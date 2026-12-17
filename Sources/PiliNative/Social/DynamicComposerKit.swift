@@ -14,7 +14,7 @@ struct ComposerTopicChip: View {
           .foregroundStyle(name == nil ? Color.secondary : Color.accentColor)
           .padding(.horizontal, name == nil ? 12 : 0).padding(.vertical, 8)
           .overlay {
-            if name == nil { Capsule().stroke(.separator, lineWidth: 1) }
+            if name == nil { Capsule().stroke(Color(uiColor: .separator), lineWidth: 1) }
           }
       }
       .buttonStyle(.plain)

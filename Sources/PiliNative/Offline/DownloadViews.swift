@@ -152,7 +152,7 @@ struct OfflinePlayer: View {
   }
   private func closePlayer() {
     if let player {
-      if player.defaultRate>0{sessionSpeed?.wrappedValue=player.defaultRate}
+      if player.piliDefaultRate>0{sessionSpeed?.wrappedValue=player.piliDefaultRate}
       if let observer { player.removeTimeObserver(observer); self.observer = nil }
       if let key = resumeID {
         if Downloads.shared.list.contains(where: { $0.token == key }) {
@@ -249,7 +249,7 @@ struct OfflinePlayer: View {
           if let player{NavigationLink("播放信息"){ArchiveProgramInfo(player:player)}}
           if let player{
             Menu("播放速度"){ForEach(SpeedPresets.decode(speedList),id:\.self){speed in
-              Button(speed.formatted()+"×"){player.defaultRate=Float(speed);sessionSpeed?.wrappedValue=Float(speed)
+              Button(speed.formatted()+"×"){player.piliDefaultRate=Float(speed);sessionSpeed?.wrappedValue=Float(speed)
                 if let item=player.currentItem{VideoTransport.prepare(player,item)}
                 if player.rate != 0{player.rate=Float(speed)}
               }
@@ -287,7 +287,7 @@ struct OfflinePlayer: View {
         try Task.checkCancellation()
         upscale.begin(id: "offline:" + video.token, anime: false)
         let p = AVPlayer(playerItem:i)
-        p.defaultRate=sessionSpeed?.wrappedValue ?? (SpeedPresets.valid(regularSpeed) ? Float(regularSpeed):1)
+        p.piliDefaultRate=sessionSpeed?.wrappedValue ?? (SpeedPresets.valid(regularSpeed) ? Float(regularSpeed):1)
         VideoTransport.prepare(p,i)
         ItemAudioGain.attach(i)
         OfflineDecoderItem.bind(p) { [weak p] message in
@@ -350,7 +350,7 @@ struct OfflinePlayer: View {
             }
           }
         } }
-        p.playImmediately(atRate:p.defaultRate)
+        p.playImmediately(atRate:p.piliDefaultRate)
         let saved = await OfflineExtras.captions(dir)
         try Task.checkCancellation()
         await captions.offline(saved)

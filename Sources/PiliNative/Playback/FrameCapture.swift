@@ -95,7 +95,11 @@ import UniformTypeIdentifiers
             gen.appliesPreferredTrackTransform = true
             gen.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 30)
             gen.requestedTimeToleranceAfter = gen.requestedTimeToleranceBefore
-            image = try await gen.image(at: t).image
+            if #available(iOS 16, *) {
+              image = try await gen.image(at: t).image
+            } else {
+              image = try gen.copyCGImage(at: t, actualTime: nil)
+            }
           }
           try Task.checkCancellation()
           guard let image, player.currentItem === item else { throw ServiceError("未取得当前画面") }

@@ -77,7 +77,7 @@ import SwiftUI
     else { return }
     r.item = item
     r.memory.capture(
-      item: ObjectIdentifier(item), rate: p.rate > 0 ? p.rate : max(0.1, p.defaultRate),
+      item: ObjectIdentifier(item), rate: p.rate > 0 ? p.rate : max(0.1, p.piliDefaultRate),
       wanted: true)
   }
   @objc private func inactive(_ n: Notification) {

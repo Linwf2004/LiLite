@@ -47,7 +47,7 @@ struct IMMessageReport: View {
             confirm = true
           } label: {
             HStack {
-              Text("提交举报").fontWeight(.semibold)
+              Text("提交举报").piliFontWeight(.semibold)
               if busy { Spacer(); ProgressView() }
             }
           }

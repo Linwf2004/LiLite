@@ -383,7 +383,7 @@ struct TheaterPanelInfo: View {
               }
               let t = player.currentTime().seconds, d = player.playbackDuration
               if t.isFinite, d.isFinite { TheaterPanelValue(title: "进度", value: clockText(t) + " / " + clockText(d)) }
-              TheaterPanelValue(title: "速度", value: player.defaultRate.formatted() + "×")
+              TheaterPanelValue(title: "速度", value: player.piliDefaultRate.formatted() + "×")
               TheaterPanelValue(title: "音量", value: player.isMuted ? "静音" : String(Int(player.presentationVolume * 100)) + "%")
               if let log = (current as? AVPlayerItem)?.accessLog()?.events.last {
                 if log.observedBitrate.isFinite, log.observedBitrate > 0 {

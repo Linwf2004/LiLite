@@ -52,10 +52,10 @@ final class PlayerModel: ObservableObject {
     return PlayerStreamInfo(quality: id, video: video, audio: audio)
   }
   var rate: Float {
-    get { engine.defaultRate }
+    get { engine.piliDefaultRate }
     set {
       if newValue.isFinite && newValue > 0 {
-        engine.defaultRate = newValue
+        engine.piliDefaultRate = newValue
         if engine.engineKind == .avplayer, let item = player.currentItem { VideoTransport.prepare(player, item) }
       }
     }
@@ -67,7 +67,7 @@ final class PlayerModel: ObservableObject {
       self?.objectWillChange.send()
     }
     let v = UserDefaults.standard.object(forKey: "play.rate") as? Double ?? 1
-    engine.defaultRate = SpeedPresets.valid(v) ? Float(v) : 1
+    engine.piliDefaultRate = SpeedPresets.valid(v) ? Float(v) : 1
     sessionUpdates = preferences.objectWillChange.sink { [weak self] _ in
       self?.objectWillChange.send()
     }

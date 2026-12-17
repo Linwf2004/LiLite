@@ -133,3 +133,19 @@ iOS 16/17+ 走系统原 API，iOS 15 走回退。逐项如下：
 - 选图（PHPicker）、分享面板、下载/离线、界面缩放。
 - SwiftProtobuf / ZIPFoundation 等子包依赖在 iOS 15 部署目标下的解析
   以 CI 结果为准。
+
+## CI 第 4 轮补充降级（2026-12-17）
+
+- `AVPlayer.defaultRate`（iOS 16）改走 `piliDefaultRate`：iOS 15 把请求倍速
+  存在播放器关联对象上，读写一致；系统播放器倍速菜单（`vc.speeds`，
+  iOS 16）iOS 15 不提供，App 内倍速照常。
+- 代理：URLSession 流量 iOS 15 用 `connectionProxyDictionary` 照常走
+  接口代理；HTTP/1.1 直连通道的 `ProxyConfiguration` 是 iOS 17 API，
+  iOS 15 该通道直连（不走系统/接口代理）。
+- `fontWeight` / `italic` 修饰符（iOS 16）iOS 15 保持继承字重/正体；
+  圆形按钮边框（iOS 17）iOS 15 用胶囊形；菜单按钮样式、持久系统
+  覆盖层、列表分隔线前导对齐 iOS 15 用系统默认。
+- 带位置的点按手势（iOS 16）iOS 15 用零距离拖拽取位置、双击手动
+  计时；与平移手势同时识别，拖动超过 12pt 不算点按。
+- 关键帧弹出动画（iOS 17）iOS 15 用缩放 + 弹簧回弹近似。
+- 长按菜单预览卡（iOS 16）iOS 15 只出菜单不出预览。

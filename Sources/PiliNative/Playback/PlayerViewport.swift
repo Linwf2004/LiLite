@@ -362,7 +362,7 @@ struct Theater: View {
         let cell = CGRect(x: edges.leading - 12, y: area.size.height - edges.bottom - 48 - 12,
           width: 44 + 24, height: 48 + 24)
         Color.clear.contentShape(Rectangle())
-          .onTapGesture(coordinateSpace: .local) { point in
+          .piliOnTapGesture() { point in
             if cell.contains(point) {
               afterTouch { slots.lock?() }
             } else {

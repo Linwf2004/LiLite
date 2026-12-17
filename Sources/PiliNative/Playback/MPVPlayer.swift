@@ -45,7 +45,7 @@ import UIKit
   }
   var itemPublisher: AnyPublisher<AnyObject?, Never> { items.eraseToAnyPublisher() }
   var statePublisher: AnyPublisher<Void, Never> { changes.eraseToAnyPublisher() }
-  var defaultRate: Float {
+  var piliDefaultRate: Float {
     get { normalSpeed }
     set {
       guard newValue.isFinite, newValue > 0, newValue <= 100 else { return }

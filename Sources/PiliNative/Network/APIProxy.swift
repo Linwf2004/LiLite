@@ -1,3 +1,4 @@
+import CFNetwork
 import Foundation
 
 #if canImport(Network)
@@ -60,11 +61,21 @@ struct APIProxy: Codable, Equatable {
   var endpoint: String { (host.contains(":") ? "[" + host + "]" : host) + ":" + port }
   #if canImport(Network)
     func apply(to config: URLSessionConfiguration) {
-      guard enabled, let n = UInt16(port), n > 0, let port = NWEndpoint.Port(rawValue: n) else {
-        return
+      guard enabled, let n = UInt16(port), n > 0 else { return }
+      if #available(iOS 17, *), let port = NWEndpoint.Port(rawValue: n) {
+        let proxy = ProxyConfiguration(httpCONNECTProxy: .hostPort(host: .init(host), port: port))
+        config.proxyConfigurations = [proxy]
+      } else {
+        // iOS 15 URLSession proxying goes through the CFNetwork dictionary.
+        config.connectionProxyDictionary = [
+          kCFNetworkProxiesHTTPEnable as String: 1,
+          kCFNetworkProxiesHTTPProxy as String: host,
+          kCFNetworkProxiesHTTPPort as String: Int(n),
+          kCFNetworkProxiesHTTPSEnable as String: 1,
+          kCFNetworkProxiesHTTPSProxy as String: host,
+          kCFNetworkProxiesHTTPSPort as String: Int(n),
+        ]
       }
-      let proxy = ProxyConfiguration(httpCONNECTProxy: .hostPort(host: .init(host), port: port))
-      config.proxyConfigurations = [proxy]
     }
   #endif
 }

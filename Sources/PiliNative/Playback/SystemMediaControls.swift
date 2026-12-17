@@ -207,7 +207,7 @@ struct SystemMediaTitle {
       MPMediaItemPropertyTitle: title.title,
       MPNowPlayingInfoPropertyIsLiveStream: title.live,
       MPNowPlayingInfoPropertyPlaybackRate: player.rate,
-      MPNowPlayingInfoPropertyDefaultPlaybackRate: player.defaultRate,
+      MPNowPlayingInfoPropertyDefaultPlaybackRate: player.piliDefaultRate,
     ]
     info[MPMediaItemPropertyArtist] = title.artist
     info[MPMediaItemPropertyArtwork] = artwork

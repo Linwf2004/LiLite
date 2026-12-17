@@ -47,7 +47,7 @@ struct NotebookBlockEditor: View {
         if editable {
           HStack {
             PiliAxisTextField(
-              "写下笔记", text: Binding(get: { block.words ?? "" }, set: { block.setText($0) })).fontWeight(block.attributes["bold"] as? Bool == true ? .bold : .regular).italic(
+              "写下笔记", text: Binding(get: { block.words ?? "" }, set: { block.setText($0) })).piliFontWeight(block.attributes["bold"] as? Bool == true ? .bold : .regular).piliItalic(
               block.attributes["italic"] as? Bool == true)
             Menu {
               ForEach(

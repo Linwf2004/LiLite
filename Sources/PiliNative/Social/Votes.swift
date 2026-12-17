@@ -78,7 +78,7 @@ struct VoteView: View {
               Button { Task { await send() } } label: {
                 HStack {
                   if busy { ProgressView() }
-                  Text(chosen.isEmpty ? "请选择选项" : "提交投票").fontWeight(.semibold)
+                  Text(chosen.isEmpty ? "请选择选项" : "提交投票").piliFontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity)
               }

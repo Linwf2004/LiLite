@@ -435,7 +435,7 @@ final class DownloadLifecycle: NSObject, UIApplicationDelegate {
     var streams: [(String, [URL])] = []
     var identity: [String: String] = [:]
     func tag(_ stream: DashStream) -> String {
-      let source = stream.originals.first?.path(percentEncoded: true) ?? ""
+      let source = stream.originals.first?.path ?? ""
       let fields = [
         source, String(stream.id), stream.codecs, String(stream.bandwidth),
         stream.SegmentBase.Initialization, stream.SegmentBase.indexRange,
@@ -453,7 +453,7 @@ final class DownloadLifecycle: NSObject, UIApplicationDelegate {
       for (n, part) in parts.enumerated() {
         let key = LegacyMediaComponents.component(n)
         streams.append((key, part.routes))
-        let descriptor = [part.routes.first?.path(percentEncoded: true) ?? "", String(n), String(part.length ?? 0), String(body.quality ?? 0)].joined(separator: "|")
+        let descriptor = [part.routes.first?.path ?? "", String(n), String(part.length ?? 0), String(body.quality ?? 0)].joined(separator: "|")
         identity[key] = SHA256.hash(data: Data(descriptor.utf8)).map { String(format: "%02x", $0) }.joined()
       }
       return .init(row: row, ref: ref, streams: streams, identity: identity)

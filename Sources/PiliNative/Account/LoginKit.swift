@@ -63,7 +63,7 @@ struct LoginField<Trailing: View>: View {
       trailing()
     }
     .frame(minHeight: 48)
-    .overlay(alignment: .bottom) { Rectangle().fill(.separator).frame(height: 1) }
+    .overlay(alignment: .bottom) { Rectangle().fill(Color(uiColor: .separator)).frame(height: 1) }
   }
 }
 extension LoginField where Trailing == EmptyView {

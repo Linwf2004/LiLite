@@ -94,7 +94,7 @@ struct VideoActions: View {
     } label: {
       Color.clear.contentShape(Rectangle())
     }
-    .menuStyle(.button).buttonStyle(.plain)
+    .piliMenuStyleButton().buttonStyle(.plain)
     .accessibilityLabel("分享与更多") }
     .mediaMomentSheet($sharingMoment)
     .piliSheet(isPresented: $writeBullet) {

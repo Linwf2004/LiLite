@@ -121,7 +121,7 @@ struct NativeLoginForm: View {
           }
           .buttonStyle(.plain)
           .accessibilityLabel("国际冠码，当前为\(region.name)，+\(region.code)")
-          Rectangle().fill(.separator).frame(width: 1, height: 22)
+          Rectangle().fill(Color(uiColor: .separator)).frame(width: 1, height: 22)
           TextField("手机号", text: $phone).keyboardType(.numberPad).textContentType(.telephoneNumber)
             .onChange(of: phone) { _, value in
               let digits = value.filter(\.isNumber)
@@ -135,7 +135,7 @@ struct NativeLoginForm: View {
           }
         }
         .frame(minHeight: 48)
-        .overlay(alignment: .bottom) { Rectangle().fill(.separator).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Color(uiColor: .separator)).frame(height: 1) }
         LoginField(symbol: "ellipsis.message", title: "验证码", text: $code, keyboard: .numberPad,
           content: .oneTimeCode) {
           sendButton { flow.sendSMS(phone, region.code) }

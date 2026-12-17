@@ -110,7 +110,7 @@ struct IMShareSheet: View {
               if busy { ProgressView().tint(.white) }
               Text(busy ? "发送中" : started ? "重试未完成的发送" : selected.isEmpty ? "选择收件人" : "发送给 \(selected.count) 人")
             }
-            .fontWeight(.semibold).frame(maxWidth: .infinity).padding(.vertical, 4)
+            .piliFontWeight(.semibold).frame(maxWidth: .infinity).padding(.vertical, 4)
           }
           .disabled(selected.isEmpty || busy || accounts.state.active != uid)
         }

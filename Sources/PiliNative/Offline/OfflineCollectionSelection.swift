@@ -49,7 +49,7 @@ struct OfflineCollectionSelection: View {
         Button { confirm = true } label: {
           HStack {
             if busy { ProgressView().tint(.white) }
-            Text(count == 0 ? "缓存" : "缓存 \(count) 个稿件").fontWeight(.semibold)
+            Text(count == 0 ? "缓存" : "缓存 \(count) 个稿件").piliFontWeight(.semibold)
           }
         }
         .piliGlassButton(prominent: true)

@@ -1,3 +1,5 @@
+import AVFoundation
+import ObjectiveC
 import SwiftUI
 import UIKit
 
@@ -13,6 +15,15 @@ enum PiliVisibility {
 
   @available(iOS 16, *)
   var system: Visibility {
+    switch self {
+    case .automatic: return .automatic
+    case .visible: return .visible
+    case .hidden: return .hidden
+    }
+  }
+
+  @available(iOS 16, *)
+  var scrollSystem: ScrollIndicatorVisibility {
     switch self {
     case .automatic: return .automatic
     case .visible: return .visible
@@ -205,7 +216,7 @@ extension View {
     item: Binding<Item?>,
     @ViewBuilder destination: @escaping (Item) -> Destination
   ) -> some View {
-    if #available(iOS 16, *) {
+    if #available(iOS 17, *) {
       navigationDestination(item: item, destination: destination)
     } else {
       background(
@@ -454,7 +465,7 @@ extension View {
   @ViewBuilder
   func piliScrollIndicators(_ visibility: PiliVisibility) -> some View {
     if #available(iOS 16, *) {
-      scrollIndicators(visibility.system)
+      scrollIndicators(visibility.scrollSystem)
     } else {
       piliScrollProbe { scroll in
         scroll.showsHorizontalScrollIndicator = visibility != .hidden
@@ -714,7 +725,7 @@ extension View {
       }
     case .numericText(let value):
       if #available(iOS 17, *) {
-        contentTransition(.numericText(value: value))
+        contentTransition(.numericText(value: value ?? 0))
       } else if #available(iOS 16, *) {
         contentTransition(.numericText())
       } else {
@@ -916,6 +927,193 @@ extension View {
       focusEffectDisabled()
     } else {
       self
+    }
+  }
+}
+
+// MARK: - Round 4 compile fixes (iOS 16/17 APIs found by CI)
+
+extension View {
+  /// `buttonBorderShape(.circle)` (iOS 17); iOS 15 uses a capsule, which is
+  /// circular on the square icon buttons that use this.
+  @ViewBuilder
+  func piliButtonBorderShapeCircle() -> some View {
+    if #available(iOS 17, *) {
+      buttonBorderShape(.circle)
+    } else {
+      buttonBorderShape(.capsule)
+    }
+  }
+
+  /// `menuStyle(.button)` (iOS 16); iOS 15 keeps the automatic menu style.
+  @ViewBuilder
+  func piliMenuStyleButton() -> some View {
+    if #available(iOS 16, *) {
+      menuStyle(.button)
+    } else {
+      self
+    }
+  }
+
+  /// `persistentSystemOverlays(.hidden)` (iOS 16); no-op on iOS 15, where
+  /// the home indicator follows the system's own auto-hide.
+  @ViewBuilder
+  func piliPersistentSystemOverlaysHidden() -> some View {
+    if #available(iOS 16, *) {
+      persistentSystemOverlays(.hidden)
+    } else {
+      self
+    }
+  }
+
+  /// `alignmentGuide(.listRowSeparatorLeading)` (iOS 16); iOS 15 keeps the
+  /// system separator inset.
+  @ViewBuilder
+  func piliListRowSeparatorLeading(_ value: CGFloat) -> some View {
+    if #available(iOS 16, *) {
+      alignmentGuide(.listRowSeparatorLeading) { _ in value }
+    } else {
+      self
+    }
+  }
+
+  /// `fontWeight(_:)` (iOS 16); iOS 15 keeps the inherited weight.
+  @ViewBuilder
+  func piliFontWeight(_ weight: Font.Weight) -> some View {
+    if #available(iOS 16, *) {
+      fontWeight(weight)
+    } else {
+      self
+    }
+  }
+
+  /// `italic(_:)` (iOS 16); iOS 15 keeps the upright face.
+  @ViewBuilder
+  func piliItalic(_ active: Bool = true) -> some View {
+    if #available(iOS 16, *) {
+      italic(active)
+    } else {
+      self
+    }
+  }
+
+  /// `contextMenu(menuItems:preview:)` (iOS 16); iOS 15 shows the menu
+  /// without the preview card.
+  @ViewBuilder
+  func piliContextMenuPreview<Menu: View, Preview: View>(
+    @ViewBuilder menuItems: () -> Menu,
+    @ViewBuilder preview: () -> Preview
+  ) -> some View {
+    if #available(iOS 16, *) {
+      contextMenu(menuItems: menuItems, preview: preview)
+    } else {
+      contextMenu(menuItems: menuItems)
+    }
+  }
+
+  /// `onTapGesture(count:coordinateSpace:perform:)` (iOS 16). iOS 15 uses a
+  /// zero-distance drag to learn the tap location; double taps are timed
+  /// manually. Simultaneous so pans on the same surface keep working.
+  func piliOnTapGesture(count: Int = 1, perform: @escaping (CGPoint) -> Void) -> some View {
+    modifier(PiliLocationTapModifier(count: count, perform: perform))
+  }
+}
+
+private struct PiliLocationTapModifier: ViewModifier {
+  let count: Int
+  let perform: (CGPoint) -> Void
+  @State private var lastTap: Date?
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 16, *) {
+      content.onTapGesture(count: count, coordinateSpace: .local, perform: perform)
+    } else {
+      content.simultaneousGesture(
+        DragGesture(minimumDistance: 0).onEnded { value in
+          // A drag that travelled is a pan, not a tap.
+          guard abs(value.translation.width) < 12, abs(value.translation.height) < 12
+          else { return }
+          if count <= 1 {
+            perform(value.location)
+          } else {
+            let now = Date()
+            if let lastTap, now.timeIntervalSince(lastTap) < 0.35 {
+              self.lastTap = nil
+              perform(value.location)
+            } else {
+              lastTap = now
+            }
+          }
+        })
+    }
+  }
+}
+
+extension Color {
+  /// `Color.gradient` (iOS 16); iOS 15 fills with the flat colour.
+  var piliGradient: AnyShapeStyle {
+    if #available(iOS 16, *) {
+      return AnyShapeStyle(gradient)
+    }
+    return AnyShapeStyle(self)
+  }
+}
+
+/// Keyframe pop (iOS 17 `keyframeAnimator`); iOS 15 scales up and springs
+/// back when the trigger changes.
+struct PiliPopModifier<Trigger: Equatable>: ViewModifier {
+  let trigger: Trigger
+  let peak: CGFloat
+  @State private var scale: CGFloat = 1
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17, *) {
+      content.keyframeAnimator(initialValue: CGFloat(1), trigger: trigger) { view, value in
+        view.scaleEffect(value)
+      } keyframes: { _ in
+        KeyframeTrack {
+          CubicKeyframe(peak, duration: 0.12)
+          SpringKeyframe(1, duration: 0.42, spring: .bouncy(duration: 0.42, extraBounce: 0.2))
+        }
+      }
+    } else {
+      content
+        .scaleEffect(scale)
+        .onChange(of: trigger) { _ in
+          withAnimation(.easeOut(duration: 0.12)) { scale = peak }
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.6)) { scale = 1 }
+          }
+        }
+    }
+  }
+}
+
+extension AVPlayer {
+  private static var piliDefaultRateKey: UInt8 = 0
+
+  /// `AVPlayer.defaultRate` (iOS 16); iOS 15 stores the requested rate on
+  /// the player itself so transport code reads back what it set.
+  var piliDefaultRate: Float {
+    get {
+      if #available(iOS 16, *) {
+        return defaultRate
+      }
+      if let stored = objc_getAssociatedObject(self, &Self.piliDefaultRateKey) as? NSNumber {
+        return stored.floatValue
+      }
+      return rate > 0 ? rate : 1
+    }
+    set {
+      if #available(iOS 16, *) {
+        defaultRate = newValue
+      } else {
+        objc_setAssociatedObject(
+          self, &Self.piliDefaultRateKey, NSNumber(value: newValue),
+          .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+      }
     }
   }
 }

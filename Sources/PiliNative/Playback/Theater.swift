@@ -162,7 +162,7 @@ struct SystemTheater: UIViewControllerRepresentable {
     context.coordinator.failure = pipError
     vc.delegate = context.coordinator
     vc.videoGravity = PlaybackOption.gravity(pictureGravity ?? gravity)
-    if !live {
+    if !live, #available(iOS 16, *) {
       vc.speeds = SpeedPresets.decode(speedData).map {
         AVPlaybackSpeed(rate: Float($0), localizedName: $0.formatted() + "×")
       }
@@ -188,7 +188,7 @@ struct SystemTheater: UIViewControllerRepresentable {
       vc.canStartPictureInPictureAutomaticallyFromInline = autoPiP
     }
     let speeds = SpeedPresets.decode(speedData)
-    if !live && vc.speeds.map(\.rate) != speeds.map(Float.init) {
+    if !live, #available(iOS 16, *), vc.speeds.map(\.rate) != speeds.map(Float.init) {
       vc.speeds = speeds.map {
         AVPlaybackSpeed(rate: Float($0), localizedName: $0.formatted() + "×")
       }
@@ -258,7 +258,7 @@ struct TheaterSheet: View {
     .ignoresSafeArea()
     .piliPresentationBackground(.clear)
     .statusBarHidden(true)
-    .persistentSystemOverlays(.hidden)
+    .piliPersistentSystemOverlaysHidden()
     .interactiveDismissDisabled()
     .onAppear {
       UIDevice.current.beginGeneratingDeviceOrientationNotifications()
@@ -425,7 +425,7 @@ struct TheaterSheet: View {
       .piliPresentationDetents([.medium, .large]).piliPresentationDragIndicator(.visible)
     }
     .statusBarHidden(true)
-    .persistentSystemOverlays(.hidden)
+    .piliPersistentSystemOverlaysHidden()
     .safeAreaInset(edge: .bottom) {
       if !locked && showTimeline {
         TimelineSlider(model: model).padding(8).foregroundStyle(.white).background(

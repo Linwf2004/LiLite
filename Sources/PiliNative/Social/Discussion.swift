@@ -1022,7 +1022,7 @@ struct Discussion: View {
     .contentShape(Rectangle())
     .onTapGesture { if opensThread { open(.thread(root: r.id, anchor: nil)) } }
     .listRowInsets(EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 12))
-    .alignmentGuide(.listRowSeparatorLeading) { _ in 44 }
+    .piliListRowSeparatorLeading(44)
     .contextMenu {
       if let active = accounts.state.active {
         Button("回复", systemImage: "arrowshape.turn.up.left") { begin(r, owner: active) }
@@ -1095,10 +1095,11 @@ struct Discussion: View {
       in: RoundedRectangle(cornerRadius: 8, style: .continuous))
   }
   private func previewLine(_ child: Reply) -> some View {
-    let name = Text(child.member?.uname ?? "用户").foregroundStyle(.tint)
-    let up = child.mid != nil && child.mid == subjectOwner ? Text(" UP").font(.caption2.weight(.bold)).foregroundStyle(.pink) : Text("")
-    let pictures = (child.content.pictures?.count ?? 0) > 0 ? Text(" [图片]").foregroundStyle(.secondary) : Text("")
-    return (name + up + Text(": ") + Text(child.content.message).foregroundStyle(.primary.opacity(0.85)) + pictures)
+    let name: Text = Text(child.member?.uname ?? "用户").foregroundColor(.accentColor)
+    let up: Text = child.mid != nil && child.mid == subjectOwner ? Text(" UP").font(.caption2.weight(.bold)).foregroundColor(.pink) : Text("")
+    let pictures: Text = (child.content.pictures?.count ?? 0) > 0 ? Text(" [图片]").foregroundColor(.secondary) : Text("")
+    let message: Text = Text(child.content.message).foregroundColor(Color.primary.opacity(0.85))
+    return (name + up + Text(": ") + message + pictures)
       .font(.subheadline).lineSpacing(2).lineLimit(2).multilineTextAlignment(.leading)
   }
   @ViewBuilder private func replyActions(_ r: Reply) -> some View {
@@ -1246,14 +1247,7 @@ struct Discussion: View {
     HStack(spacing: 4) {
       // The official comment like: the line thumb, filled and pink once liked, with a pop.
       BiliIconShape(icon: active ? .likeFill : .like).frame(width: 17, height: 17)
-        .keyframeAnimator(initialValue: CGFloat(1), trigger: active) { view, scale in
-          view.scaleEffect(scale)
-        } keyframes: { _ in
-          KeyframeTrack {
-            CubicKeyframe(active ? 1.3 : 0.88, duration: 0.12)
-            SpringKeyframe(1, duration: 0.4, spring: .piliBouncy(duration: 0.4, extraBounce: 0.2))
-          }
-        }
+        .modifier(PiliPopModifier(trigger: active, peak: active ? 1.3 : 0.88))
       if let n = r.like, n > 0 {
         Text(Int64(n).formatted(.number.notation(.compactName))).monospacedDigit()
           .piliContentTransition(.numericText())

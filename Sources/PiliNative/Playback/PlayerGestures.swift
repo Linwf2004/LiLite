@@ -23,14 +23,14 @@ struct FilePlayerGestures:View{
   var duration:Double{let value=player.playbackDuration;return model?.duration ?? (value.isFinite ? max(0,value):0)}
   var ready:Bool{model?.ready ?? (player.playbackReady && duration>0)}
   var playing:Bool{player.rate != 0}
-  var rate:Float{player.defaultRate}
+  var rate:Float{player.piliDefaultRate}
   func toggle(){if let model{model.toggle()}else if playing{player.pause()}else if duration>0 && seconds>=duration-0.4,let item=player.playbackItem{Task{await quickSeek(-seconds,item:item)}}else{player.play()}}
   func seek(_ v:Double){if let model{model.seek(v)}else{if let native = player.nativePlayer { OfflineDecoderItem.aboutToSeek(native,to:v) };player.seek(to:.init(seconds:v,preferredTimescale:600),toleranceBefore:.zero,toleranceAfter:.zero)}}
   func quickSeek(_ delta:Double,item:AnyObject)async{
     if let model{await model.quickSeek(delta,item:item);return}
     guard ready,player.playbackItem===item else{return}
     let value=min(duration,max(0,seconds+delta));if let native = player.nativePlayer { OfflineDecoderItem.aboutToSeek(native,to:value) }
-    if await player.seek(to:.init(seconds:value,preferredTimescale:600),toleranceBefore:.zero,toleranceAfter:.zero),!Task.isCancelled,player.playbackItem===item{player.playImmediately(atRate:player.defaultRate)}
+    if await player.seek(to:.init(seconds:value,preferredTimescale:600),toleranceBefore:.zero,toleranceAfter:.zero),!Task.isCancelled,player.playbackItem===item{player.playImmediately(atRate:player.piliDefaultRate)}
   }
 }
 private struct GestureCanvas:View{
@@ -75,7 +75,7 @@ private struct GestureCanvas:View{
     GeometryReader { g in
       ZStack {
         Color.clear.contentShape(Rectangle())
-          .onTapGesture(count: 2, coordinateSpace: .local) { loc in
+          .piliOnTapGesture(count: 2) { loc in
             guard model.ready else { return }
             if quick, PlayerTouchZone.doubleTap(loc.x,width:g.size.width) == .back {
               accumulate(-step)
@@ -89,7 +89,7 @@ private struct GestureCanvas:View{
               if pausing && fullscreen { viewportTouch?.reveal?() }
             }
           }
-          .onTapGesture(count:1,coordinateSpace:.local){p in
+          .piliOnTapGesture(count: 1){p in
             if let inspector{let hadPick=inspector.pick != nil;inspector.select(p)
               if hadPick || inspector.pick != nil{viewportTouch?.lastBulletTap=ProcessInfo.processInfo.systemUptime}
             }

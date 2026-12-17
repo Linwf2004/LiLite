@@ -98,7 +98,7 @@ struct SeasonBatchCache: View {
         } label: {
           HStack {
             if busy { ProgressView().tint(.white) }
-            Text(selection.isEmpty ? "缓存" : "缓存 \(selection.count) 集").fontWeight(.semibold)
+            Text(selection.isEmpty ? "缓存" : "缓存 \(selection.count) 集").piliFontWeight(.semibold)
           }
         }
         .piliGlassButton(prominent: true).disabled(selection.isEmpty)

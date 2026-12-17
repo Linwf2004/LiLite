@@ -50,7 +50,7 @@ struct LikeNoticeDetail: View {
               Circle().fill(.quaternary)
             }.frame(width: 45, height: 45).clipShape(Circle())
             VStack(alignment: .leading, spacing: 3) {
-              Text("\(Text(item.user.nickname ?? String(item.user.mid)).foregroundStyle(.tint).fontWeight(.medium))\(Text(" 赞了我").font(.footnote).foregroundStyle(.secondary))")
+              Text("\(Text(item.user.nickname ?? String(item.user.mid)).foregroundColor(.accentColor).font(.body.weight(.medium)))\(Text(" 赞了我").font(.footnote).foregroundColor(.secondary))")
                 .lineLimit(2)
               if let t = item.like_time {
                 Text(SessionRowLabel.stamp(Date(timeIntervalSince1970: t))).font(.footnote).foregroundStyle(.secondary)
@@ -86,7 +86,7 @@ struct NoticeFeed: View {
             if kind == .system { systemRow(n) } else { interactionRow(n) }
           }
           .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-          .alignmentGuide(.listRowSeparatorLeading) { _ in kind == .system ? 0 : 52 }
+          .piliListRowSeparatorLeading(kind == .system ? 0 : 52)
           .swipeActions {
             if let id = n.number {
               Button("删除", role: .destructive) { pending = .init(number: id, uid: uid, mute: nil) }
@@ -217,7 +217,7 @@ struct NoticeFeed: View {
     return HStack(alignment: .top, spacing: 12) {
       avatars(n)
       VStack(alignment: .leading, spacing: 6) {
-        Text("\(Text(name).fontWeight(.medium).foregroundStyle(.primary)) \(Text(verb(n)).foregroundStyle(.secondary))")
+        Text("\(Text(name).font(.body.weight(.medium)).foregroundColor(.primary)) \(Text(verb(n)).foregroundColor(.secondary))")
           .font(.subheadline).lineLimit(2)
         if kind == .like {
           if !n.text.isEmpty { quote(n.text) }

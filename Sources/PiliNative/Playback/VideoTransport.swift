@@ -69,6 +69,6 @@ import Foundation
       ?? (live ? 0 : 16)
     guard value.isFinite && (0...3600).contains(value) else { return }
     item.preferredForwardBufferDuration =
-      live ? value : value * max(0.1, Double(player.defaultRate))
+      live ? value : value * max(0.1, Double(player.piliDefaultRate))
   }
 }

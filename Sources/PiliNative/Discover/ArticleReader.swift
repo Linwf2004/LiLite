@@ -694,7 +694,7 @@ struct ArticleReader: View {
     } else if heading {
       rich(spans).piliFont(.title2, weight: .bold).textSelection(.enabled)
     } else if quote {
-      rich(spans).italic().textSelection(.enabled)
+      rich(spans).piliItalic().textSelection(.enabled)
     } else {
       rich(spans).textSelection(.enabled)
     }

@@ -83,7 +83,7 @@ struct SponsorSettings: View {
               } label: {
                 HStack(spacing: 10) {
                   Circle().fill(color).frame(width: 12, height: 12)
-                    .overlay { Circle().stroke(.separator, lineWidth: 0.5) }
+                    .overlay { Circle().stroke(Color(uiColor: .separator), lineWidth: 0.5) }
                   Text(c.title).foregroundStyle(mode == 4 ? .secondary : .primary)
                 }
               }
@@ -194,7 +194,7 @@ private struct SponsorCategoryColor: View {
           ForEach(Self.swatches, id: \.self) { value in
             Button { hex = value == fallback ? "" : value } label: {
               Circle().fill(Color(sponsorRGB: value)).frame(width: 32, height: 32)
-                .overlay { Circle().stroke(.separator, lineWidth: 0.5) }
+                .overlay { Circle().stroke(Color(uiColor: .separator), lineWidth: 0.5) }
                 .overlay {
                   if (hex.isEmpty ? fallback : hex).lowercased() == value {
                     Image(systemName: "checkmark").font(.caption.weight(.bold))

@@ -25,7 +25,7 @@ struct CookieLogin: View {
           }.buttonStyle(.plain).padding(.top, 14).accessibilityLabel("清除")
         }
       }
-      .overlay(alignment: .bottom) { Rectangle().fill(.separator).frame(height: 1) }
+      .overlay(alignment: .bottom) { Rectangle().fill(Color(uiColor: .separator)).frame(height: 1) }
       if let error {
         Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
       }

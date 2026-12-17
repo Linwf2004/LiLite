@@ -106,14 +106,8 @@ private struct ActionPop: ViewModifier {
   let pulse: Int, lit: Bool
   @Environment(\.accessibilityReduceMotion) private var reduce
   func body(content: Content) -> some View {
-    content.keyframeAnimator(initialValue: CGFloat(1), trigger: pulse) { view, scale in
-      view.scaleEffect(scale)
-    } keyframes: { _ in
-      KeyframeTrack {
-        CubicKeyframe(reduce ? 1 : (lit ? 1.28 : 0.86), duration: 0.12)
-        SpringKeyframe(1, duration: 0.42, spring: .piliBouncy(duration: 0.42, extraBounce: 0.2))
-      }
-    }
+    content.modifier(
+      PiliPopModifier(trigger: pulse, peak: reduce ? 1 : (lit ? 1.28 : 0.86)))
   }
 }
 

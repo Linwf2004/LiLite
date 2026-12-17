@@ -14,7 +14,7 @@ struct ArchiveCoinStage:View {
           let delay=Double(index)*0.13
           let p=min(1,max(0,(drop-delay)/(1-delay)))
           ZStack {
-            Circle().fill(.yellow.gradient)
+            Circle().fill(Color.yellow.piliGradient)
             Circle().strokeBorder(.orange,lineWidth:1.5).padding(2)
             Text("币").font(.caption.bold()).foregroundStyle(.brown)
           }.frame(width:28,height:28)

@@ -39,7 +39,7 @@ struct LiveEmotePicker: View {
                 Text(e.emoji ?? "表情").lineLimit(1).font(.caption2)
                 if !e.available {Label(e.unlock_show_text ?? "未解锁",systemImage:"lock").font(.caption2)}
               }
-            }.disabled(!e.available).contextMenu {
+            }.disabled(!e.available).piliContextMenuPreview {
               if e.available {Button(group.insertsText ? "插入弹幕":"发送这个表情"){choose(e,group.insertsText)}}
             } preview:{EmoteMenuPreview(url:e.url.flatMap(GalleryPicture.source),name:e.emoji ?? "表情")}
           }

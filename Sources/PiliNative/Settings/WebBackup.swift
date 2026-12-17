@@ -117,7 +117,7 @@ struct WebBackup: View {
         if activeDraft != nil {
           Text("请先验证并保存导入的配置")
         } else if let location {
-          Text(location.file.path(percentEncoded: false)).textSelection(.enabled)
+          Text(location.file.path).textSelection(.enabled)
         }
       }
       .disabled(activeDraft != nil)

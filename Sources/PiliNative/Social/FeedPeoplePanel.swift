@@ -158,7 +158,7 @@ struct FeedPeoplePanel: View {
           .accessibilityLabel("有更新")
       }
     }
-    Text(name).font(.caption).fontWeight(active ? .semibold : .regular)
+    Text(name).font(.caption).piliFontWeight(active ? .semibold : .regular)
       .foregroundStyle(active ? Color.accentColor : Color.primary)
       .lineLimit(position.drawer || horizontal ? 1 : 2).multilineTextAlignment(
         position.drawer ? .leading : .center)

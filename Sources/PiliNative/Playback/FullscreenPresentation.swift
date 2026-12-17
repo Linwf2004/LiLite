@@ -267,8 +267,12 @@ struct PortraitLock: UIViewControllerRepresentable {
       scene = nil
       guard TheaterOrientation.byScene[ObjectIdentifier(s)]?.token == token else { return }
       TheaterOrientation.byScene[ObjectIdentifier(s)] = nil
-      for w in s.windows where w.isKeyWindow {
-        top(w.rootViewController)?.setNeedsUpdateOfSupportedInterfaceOrientations()
+      if #available(iOS 16, *) {
+        for w in s.windows where w.isKeyWindow {
+          top(w.rootViewController)?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        }
+      } else {
+        UIViewController.attemptRotationToDeviceOrientation()
       }
     }
     private func top(_ c: UIViewController?) -> UIViewController? {

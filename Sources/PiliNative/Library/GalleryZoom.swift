@@ -103,7 +103,7 @@ struct GalleryZoom: UIViewRepresentable {
           let deadline = ContinuousClock.now + .seconds(delay)
           let next = (frame + 1) % count
           guard let decoded = await frames.read(next), !Task.isCancelled else { return }
-          do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
+          do { try await Task.sleep(until: deadline, clock: ContinuousClock()) } catch { return }
           guard !Task.isCancelled else { return }
           if let image = decoded.image { scroll?.canvas.image = UIImage(cgImage: image) }
           frame = next

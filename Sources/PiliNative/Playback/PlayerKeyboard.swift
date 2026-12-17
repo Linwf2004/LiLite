@@ -188,7 +188,7 @@ struct PlayerKeyboard: ViewModifier {
           to: .init(seconds: goal, preferredTimescale: 600), toleranceBefore: .zero,
           toleranceAfter: .zero), i === player.playbackItem
         {
-          player.playImmediately(atRate: player.defaultRate)
+          player.playImmediately(atRate: player.piliDefaultRate)
         }
       }
     }
@@ -199,7 +199,7 @@ struct PlayerKeyboard: ViewModifier {
     if let model {
       model.rate = Float(v)
     } else {
-      player.defaultRate = Float(v)
+      player.piliDefaultRate = Float(v)
       if let native = player.nativePlayer, let item = i as? AVPlayerItem { VideoTransport.prepare(native, item) }
     }
     if moving { player.rate = Float(v) }
@@ -272,7 +272,7 @@ struct PlayerKeyboard: ViewModifier {
         hint("音量 \(Int((set * 100).rounded()))%")
       case .changeSpeed(let dir):
         let rates = SpeedPresets.current(.standard).sorted()
-        let now = Double(player.defaultRate)
+        let now = Double(player.piliDefaultRate)
         if let value =
           (dir > 0 ? rates.first { $0 > now + 0.001 } : rates.last { $0 < now - 0.001 })
         {
@@ -286,7 +286,7 @@ struct PlayerKeyboard: ViewModifier {
         guard player.rate != 0, let i = player.playbackItem else { break }
         normalRate = player.rate
         boosted = i
-        boostedRate = doubleSpeed ? player.defaultRate * 2 : Float(hold)
+        boostedRate = doubleSpeed ? player.piliDefaultRate * 2 : Float(hold)
         player.rate = boostedRate
         feedback = "\(boostedRate.formatted())×"
       case .restore: restore()
@@ -337,9 +337,9 @@ struct PlayerKeyboard: ViewModifier {
     // Hardware-keyboard control needs onKeyPress (iOS 17); iOS 15 keeps
     // every other part of this modifier.
     if #available(iOS 17, *) {
-      base(content).onKeyPress(phases: [.down, .up, .repeat], action: keypress)
+      base(content: content).onKeyPress(phases: [.down, .up, .repeat], action: keypress)
     } else {
-      base(content)
+      base(content: content)
     }
   }
   private func base(content: Content) -> some View {
@@ -404,10 +404,11 @@ struct PlayerKeyboard: ViewModifier {
           let prior = composeItem
           composeItem = nil
           defer { composeScope = nil }
-          if let prior, composeScope == scope, prior === player.playbackItem, scene == .active,
+          let sameItem = prior.map { $0 === player.playbackItem } ?? false
+          if prior != nil, composeScope == scope, sameItem, scene == .active,
             player.rate == 0
           {
-            player.playImmediately(atRate: player.defaultRate)
+            player.playImmediately(atRate: player.piliDefaultRate)
           }
         }
       ) {
