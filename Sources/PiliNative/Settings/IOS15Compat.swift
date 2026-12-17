@@ -920,6 +920,17 @@ extension View {
     }
   }
 
+  /// `focusable(_:)` (iOS 17); no-op on iOS 15, where hardware-keyboard
+  /// control is already disabled (no onKeyPress).
+  @ViewBuilder
+  func piliFocusable(_ isFocusable: Bool) -> some View {
+    if #available(iOS 17, *) {
+      focusable(isFocusable)
+    } else {
+      self
+    }
+  }
+
   /// `focusEffectDisabled()` (iOS 17); no-op on iOS 15.
   @ViewBuilder
   func piliFocusEffectDisabled() -> some View {

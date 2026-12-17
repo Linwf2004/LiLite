@@ -359,7 +359,7 @@ struct PlayerKeyboard: ViewModifier {
     sheets(observed(content))
   }
   private func observed(_ content: Content) -> some View {
-    content.background(PlayerKeyFocusMarker(owner: fence).allowsHitTesting(false)).focusable(
+    content.background(PlayerKeyFocusMarker(owner: fence).allowsHitTesting(false)).piliFocusable(
       enabled && foreground
     ).focused($focused).piliFocusEffectDisabled()
       .overlay(alignment: .bottom) {
