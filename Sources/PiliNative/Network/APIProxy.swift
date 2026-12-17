@@ -67,13 +67,15 @@ struct APIProxy: Codable, Equatable {
         config.proxyConfigurations = [proxy]
       } else {
         // iOS 15 URLSession proxying goes through the CFNetwork dictionary.
+        // The kCFNetworkProxiesHTTPS* constants are unavailable on iOS, so
+        // spell their key strings out (same values CFNetwork looks up).
         config.connectionProxyDictionary = [
           kCFNetworkProxiesHTTPEnable as String: 1,
           kCFNetworkProxiesHTTPProxy as String: host,
           kCFNetworkProxiesHTTPPort as String: Int(n),
-          kCFNetworkProxiesHTTPSEnable as String: 1,
-          kCFNetworkProxiesHTTPSProxy as String: host,
-          kCFNetworkProxiesHTTPSPort as String: Int(n),
+          "HTTPSEnable": 1,
+          "HTTPSProxy": host,
+          "HTTPSPort": Int(n),
         ]
       }
     }

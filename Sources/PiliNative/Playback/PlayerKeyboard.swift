@@ -333,6 +333,17 @@ struct PlayerKeyboard: ViewModifier {
       cancelHolds()
     }
   }
+  private func composerDismissed() {
+    let prior = composeItem
+    composeItem = nil
+    defer { composeScope = nil }
+    let sameItem = prior.map { $0 === player.playbackItem } ?? false
+    let shouldResume: Bool =
+      prior != nil && composeScope == scope && sameItem && scene == .active && player.rate == 0
+    if shouldResume {
+      player.playImmediately(atRate: player.piliDefaultRate)
+    }
+  }
   func body(content: Content) -> some View {
     // Hardware-keyboard control needs onKeyPress (iOS 17); iOS 15 keeps
     // every other part of this modifier.
@@ -343,6 +354,11 @@ struct PlayerKeyboard: ViewModifier {
     }
   }
   private func base(content: Content) -> some View {
+    // Split into two stages: the full modifier chain in one expression
+    // times out the type checker at the iOS 15 deployment target.
+    sheets(observed(content))
+  }
+  private func observed(_ content: Content) -> some View {
     content.background(PlayerKeyFocusMarker(owner: fence).allowsHitTesting(false)).focusable(
       enabled && foreground
     ).focused($focused).piliFocusEffectDisabled()
@@ -395,23 +411,13 @@ struct PlayerKeyboard: ViewModifier {
       .simultaneousGesture(
         TapGesture().onEnded { if enabled && foreground && !textEditing { focused = true } }
       )
+  }
+  private func sheets(_ content: some View) -> some View {
+    content
       .piliSheet(isPresented: $capture) {
         CapturePanel(player, automatic: true).piliPresentationDetents([.medium, .large])
       }
-      .piliSheet(
-        isPresented: $composer,
-        onDismiss: {
-          let prior = composeItem
-          composeItem = nil
-          defer { composeScope = nil }
-          let sameItem = prior.map { $0 === player.playbackItem } ?? false
-          if prior != nil, composeScope == scope, sameItem, scene == .active,
-            player.rate == 0
-          {
-            player.playImmediately(atRate: player.piliDefaultRate)
-          }
-        }
-      ) {
+      .piliSheet(isPresented: $composer, onDismiss: composerDismissed) {
         if let uid, let cid, let bvid {
           BulletComposer(
             cid: cid, bvid: bvid, time: at, uid: uid, posted: { model?.didPost($0, cid: cid) },
